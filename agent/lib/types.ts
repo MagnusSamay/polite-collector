@@ -1,10 +1,14 @@
+// In-memory views assembled from Postgres rows (see ledger.ts).
+// Pure business rules (guard, render, insights) work on these views.
+
 export type Tier = "loyal_slow" | "standard" | "at_risk" | "family" | "hold";
 
 export interface Invoice {
   id: string; // bill number, e.g. "INV-1042"
-  date: string; // ISO date
+  date: string; // YYYY-MM-DD
   amount: number;
-  paid: number;
+  paid: number; // sum of confirmed payment allocations
+  disputed: boolean; // an open dispute names this bill
 }
 
 export interface Retailer {
@@ -13,100 +17,61 @@ export interface Retailer {
   owner: string; // name used in greetings ("Arora")
   area: string;
   tier: Tier;
-  phone: string | null; // E.164
+  phone: string | null; // active phone identity, E.164
   phoneVerified: boolean;
+  waId: string | null; // active WhatsApp routing id (as Meta reports it)
   whatsappOptIn: boolean;
-  ownerChanged?: boolean; // shop changed hands; intro first, no amounts
-  lastInboundAt?: string | null; // last WhatsApp message from the retailer (ISO)
-  notes?: string;
+  ownerChanged: boolean;
+  creditLimit: number | null;
+  lastInboundAt: string | null;
+  notes: string;
   invoices: Invoice[];
+  blanketDispute: boolean; // an open dispute with no bill number
+  pendingClaims: number; // unverified payment claims
+  pendingClaimTotal: number;
 }
 
 export interface Promise_ {
   id: string;
   retailerId: string;
   amount: number;
-  dueDate: string; // ISO date
+  dueDate: string;
   source: "gurpreet" | "bittu" | "retailer";
   status: "open" | "kept" | "broken";
   createdAt: string;
 }
 
-export interface Payment {
-  id: string;
-  retailerId: string;
-  amount: number;
-  date: string;
-  method: string;
-  status: "pending" | "confirmed";
-  note?: string;
-  createdAt: string;
-}
-
-export interface Dispute {
-  id: string;
-  retailerId: string;
-  invoiceId?: string;
-  reason: string;
-  status: "open" | "resolved";
-  createdAt: string;
-  by: string;
-}
-
 export type OutboxStatus =
   | "simulated" // WHATSAPP_MODE=off: preview only, nothing left the app
   | "queued"
+  | "sending"
   | "sent"
   | "delivered"
   | "read"
-  | "failed";
+  | "failed"
+  | "unknown" // the send may or may not have reached Meta: never retried automatically
+  | "cancelled";
 
 export interface OutboxEntry {
   id: string;
-  key: string; // idempotency key
+  idemKey: string;
+  approvalId: string | null;
   retailerId: string;
-  channel: "whatsapp";
   mode: "off" | "sandbox" | "live";
   kind: "template" | "text";
-  template?: string;
-  params?: string[];
-  preview: string; // exactly what the retailer reads
-  amount?: number;
-  to: string | null;
+  template: string | null;
+  language: string | null;
+  params: string[] | null;
+  preview: string;
+  amount: number | null;
+  fingerprint: string;
+  toPhone: string | null;
+  toWaId: string | null;
   status: OutboxStatus;
-  waMessageId?: string;
-  errorCode?: number | string;
-  errorText?: string;
+  attempts: number;
+  waMessageId: string | null;
+  errorCode: string | null;
+  errorText: string | null;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface PendingChange {
-  id: string;
-  retailerId: string;
-  kind: "phone" | "optIn" | "promise";
-  value: unknown;
-  by: string;
-  status: "pending" | "approved" | "rejected";
-  createdAt: string;
-}
-
-export interface InboundNote {
-  id: string;
-  retailerId: string | null;
-  from: string;
-  text: string;
-  hasImage: boolean;
-  createdAt: string;
-}
-
-export interface LedgerState {
-  version: 1;
-  retailers: Retailer[];
-  promises: Promise_[];
-  payments: Payment[];
-  disputes: Dispute[];
-  outbox: OutboxEntry[];
-  pending: PendingChange[];
-  inbound: InboundNote[];
 }

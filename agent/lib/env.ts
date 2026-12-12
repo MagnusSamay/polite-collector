@@ -29,6 +29,39 @@ export const env = {
   senderName(): string {
     return process.env.SENDER_NAME?.trim() || "Gurpreet Distributors";
   },
+  /** Postgres connection string. Unset = embedded PGlite (offline). */
+  databaseUrl(): string | null {
+    return process.env.DATABASE_URL?.trim() || null;
+  },
+  /**
+   * Templates Meta has APPROVED for this WhatsApp number, as name:language
+   * (e.g. "payment_reminder_gentle:hi"). Required for sandbox/live sends;
+   * in off mode the local mirrors are used for previews.
+   */
+  approvedTemplates(): string[] {
+    return list("WHATSAPP_APPROVED_TEMPLATES");
+  },
+  whatsappAccessToken(): string | null {
+    return process.env.WHATSAPP_ACCESS_TOKEN?.trim() || null;
+  },
+  whatsappPhoneNumberId(): string | null {
+    return process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || null;
+  },
+  whatsappAppSecret(): string | null {
+    return process.env.WHATSAPP_APP_SECRET?.trim() || null;
+  },
+  whatsappVerifyToken(): string | null {
+    return process.env.WHATSAPP_VERIFY_TOKEN?.trim() || null;
+  },
+  /** Graph API base; tests point this at a local fake. */
+  whatsappApiBase(): string {
+    return (process.env.WHATSAPP_API_BASE_URL?.trim() || "https://graph.facebook.com/v23.0").replace(/\/$/, "");
+  },
+  /** Minutes an approval card stays valid. */
+  approvalTtlMinutes(): number {
+    const n = Number(process.env.APPROVAL_TTL_MINUTES ?? 30);
+    return Number.isFinite(n) && n > 0 ? n : 30;
+  },
   dataDir(): string | null {
     const v = process.env.DATA_DIR?.trim();
     if (v === "memory") return null;

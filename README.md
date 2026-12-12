@@ -2,7 +2,7 @@
 
 A collections assistant for **Gurpreet Distributors** (FMCG, Ludhiana), built on [eve](https://eve.dev). It helps Gurpreet chase overdue retailer dues **politely**: amounts always come from the ledger, family accounts are never messaged, and nothing reaches a retailer without his Approve tap.
 
-> Status: the core (ledger, guard, templates, tools) and **Channels Part A (Telegram)** are done. WhatsApp (Part B), Bittu's visit reports (Part C) and the safety evals (Part D) come next.
+> Status: core, Telegram (Part A), WhatsApp (Part B), Bittu's visit reports (Part C) and safety evals (Part D) are implemented and tested **offline against fakes**. Going live needs the steps in [docs/CHECKLISTS.md](docs/CHECKLISTS.md); a sandbox pass is not production readiness.
 
 ## Run it offline (no keys needed)
 
@@ -13,20 +13,27 @@ npm install
 npm run dev:offline        # WHATSAPP_MODE=off + deterministic scripted model
 ```
 
+All money state lives in **Postgres**. Without `DATABASE_URL` the app runs an embedded Postgres (PGlite) in `.data/pglite`, so the same schema, constraints and transactions run offline with no credentials. Set `DATABASE_URL` in production.
+
 `POLITE_SCRIPTED_MODEL=1` swaps the LLM for a small keyword script (`agent/lib/scripted-model.ts`), so the whole app, its safety rules and tests run without a model key. With it off, the agent uses `openai/gpt-6-luna-fast` through Vercel AI Gateway (`AI_GATEWAY_API_KEY`).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `agent/lib/store.ts`, `seed.ts` | JSON-file ledger (`.data/ledger.json`), demo retailers |
-| `agent/lib/guard.ts` | `checkSend`: the single gate every retailer message passes |
-| `agent/lib/render.ts`, `templates.ts` | Fills template parameters from the ledger only |
-| `agent/lib/roles.ts` | owner / salesman / retailer roles and the tools each may call |
+| `agent/lib/db.ts`, `schema.ts`, `seed.ts` | Postgres (pg or PGlite), migrations, demo retailers |
+| `agent/lib/store.ts` | Loads ledger views; `outstanding` / `collectible` (excludes disputed bills); audit log |
+| `agent/lib/guard.ts` | `checkSend`: tier, dispute, unverified claim, phone, consent, 24h window, sandbox allowlist |
+| `agent/lib/render.ts`, `templates.ts` | Fills template parameters from the ledger only; validates Meta approval, language, parameter count |
+| `agent/lib/approvals.ts`, `owner-approval.ts` | Binds each Approve tap to the exact recipient/message/amount; refuses stale, expired, reused or non-owner approvals |
+| `agent/lib/outbox.ts`, `whatsapp-transport.ts` | Transactional outbox, single-send claim, retry/unknown classification, recovery sweep, Graph API sender |
+| `agent/lib/claims.ts` | Payment claims (pending → confirmed / partial / rejected / duplicate) and payment allocation |
+| `agent/lib/roles.ts` | Roles from server-verified identity only; `requireRole` inside every tool; fails closed |
 | `agent/agent.ts` | Agent-wide approval policy: denies any tool the caller's role can't use |
-| `agent/tools/` | `get_account`, `focus_list`, `bittu_route`, `check_promises`, `log_dispute`, `record_promise`, `preview_reminder`, `send_reminder`, `note_pending_payment`, `record_payment`, `change_tier`, `list_outbox` |
+| `agent/tools/` | read: `get_account`, `focus_list`, `bittu_route`, `check_promises`, `list_outbox`, `list_pending`, `preview_reminder` · notes: `log_dispute`, `record_promise`, `report_visit`, `note_pending_payment`, `handle_retailer_reply` · owner + Approve: `send_reminder`, `retry_outbox`, `record_payment`, `confirm_claim`, `reject_claim`, `change_tier`, `set_credit_limit`, `approve_change`, `resolve_dispute` |
 | `agent/channels/telegram.ts` | Gurpreet's control room |
-| `agent/schedules/` | `monday-focus` (Mon 09:00 IST), `promise-check` (daily 18:30 IST) |
+| `agent/channels/whatsapp.ts` | Meta webhook: handshake, HMAC check, event de-dup, statuses, inbound hand-off to Telegram |
+| `agent/schedules/` | `monday-focus` (Mon 09:00 IST), `promise-check` (daily 18:30 IST), `outbox-recovery` (every 10 min) |
 
 ## Channels
 
@@ -34,7 +41,9 @@ npm run dev:offline        # WHATSAPP_MODE=off + deterministic scripted model
 
 Roles:
 - `owner` (Gurpreet): everything; sends, payments and tier changes still need his Approve tap.
-- `salesman` (Bittu): `get_account`, `bittu_route`, `log_dispute`, `record_promise`, `report_visit` only.
+- `salesman` (Bittu): `get_account`, `bittu_route`, `log_dispute`, `record_promise`, `report_visit` only. A phone number, WhatsApp consent or cash he reports becomes a pending item; only Gurpreet's approval applies it.
+- `retailer` (WhatsApp sender): `handle_retailer_reply` only. It classifies the message; it never obeys it and never replies.
+- anyone else: nothing. Roles come from the verified Telegram chat id or the signed WhatsApp webhook, never from message text.
 
 ### Set up Telegram
 
@@ -51,14 +60,26 @@ Roles:
 
 Webhook paths eve serves:
 - Telegram → `https://<PUBLIC_URL>/eve/v1/telegram`
-- WhatsApp (Chat SDK adapter `whatsapp`, Part B) → `https://<PUBLIC_URL>/eve/v1/whatsapp`
+- WhatsApp (custom channel `agent/channels/whatsapp.ts`; GET handshake + signed POST) → `https://<PUBLIC_URL>/eve/v1/whatsapp`
 
 ### Test
+
+`npm test` runs everything offline: typecheck, `test:unit` (approval binding, claims, outbox concurrency, signatures), `test:telegram`, `test:whatsapp` and `eval`. None of them call Meta or Telegram.
 
 `npm run test:telegram` runs the real agent under `eve dev` against a fake Telegram Bot API server and checks: focus list, refusing a strict notice to Malhotra, both schedules arriving on Telegram, Approve/Deny buttons and the outbox entry after Approve, silence for strangers and group chats, Bittu's role limits, and rejection of a wrong webhook secret.
 
 To fire a schedule by hand in dev: `curl -X POST http://localhost:2000/eve/v1/dev/schedules/monday-focus`.
 
-## WhatsApp modes
+## WhatsApp
 
-`WHATSAPP_MODE=off` (default) writes a `simulated` outbox row and sends nothing; the app works fully offline this way. `sandbox` and `live` are wired in Part B; until then they fail with a clear error instead of pretending to send.
+| `WHATSAPP_MODE` | What happens on Approve |
+|---|---|
+| `off` (default) | A `simulated` outbox row; nothing leaves the app. |
+| `sandbox` | Sent via the Graph API, only to `WHATSAPP_ALLOWED_RECIPIENTS`, only with templates in `WHATSAPP_APPROVED_TEMPLATES`. |
+| `live` | Sent to verified, opted-in retailers, only with approved templates. See the production checklist first. |
+
+Outbox states: `queued → sending → sent → delivered → read`. A send that Meta definitely refused is retried (temporary errors, up to 3 tries) or marked `failed`. A send that **may** have gone out (timeout, 5xx) becomes `unknown` and is never resent automatically; Gurpreet checks with the shop, then `retry_outbox`.
+
+Incoming messages (`https://<PUBLIC_URL>/eve/v1/whatsapp`) are checked against `X-Hub-Signature-256`, de-duplicated by event id, stored, and handed to Gurpreet's Telegram. The sender is matched by WhatsApp id, or by a phone Gurpreet already verified; the WhatsApp id is stored separately and never assumed to be the phone number. "Bhej diya" becomes an unverified claim; "STOP" withdraws consent at once.
+
+Setup and go-live: [docs/CHECKLISTS.md](docs/CHECKLISTS.md).

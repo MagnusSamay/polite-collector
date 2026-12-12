@@ -1,19 +1,27 @@
 import { env } from "./env";
 import { rupees, roundUp } from "./money";
-import { db, openInvoices, outstanding } from "./store";
-import { fillTemplate, REMINDER_TEMPLATE_BY_TIER, type TemplateName } from "./templates";
+import { collectible, collectibleInvoices } from "./store";
+import { fillTemplate, REMINDER_TEMPLATE_BY_TIER, TEMPLATES, type TemplateName } from "./templates";
 import type { Retailer } from "./types";
 import type { SendKind } from "./guard";
 
 // Every amount, name and bill number a retailer reads comes from HERE,
-// read from the ledger. The model never supplies numbers.
+// computed from ledger rows. The model never supplies numbers.
+// Reminder amounts exclude disputed bills and are never reduced by an
+// unverified claim (a pending claim blocks reminders instead, see guard.ts).
 
 export interface RenderedMessage {
   kind: "template" | "text";
   template?: TemplateName;
+  language?: string;
   params?: string[];
   preview: string;
   amount?: number;
+}
+
+/** Facts from the ledger that some templates need besides the retailer view. */
+export interface RenderFacts {
+  lastConfirmedPayment?: number | null;
 }
 
 /** Weekly instalment offered to at-risk shops: about 8 weeks, rounded up to ₹5,000. */
@@ -21,48 +29,46 @@ export function weeklyInstalment(total: number): number {
   return Math.max(5000, roundUp(total / 8, 5000));
 }
 
-export function renderTemplate(r: Retailer, kind: Exclude<SendKind, "text">): RenderedMessage | { error: string } {
-  const sender = env.senderName();
-  const due = outstanding(r);
+function tpl(template: TemplateName, params: string[], amount?: number): RenderedMessage {
+  return {
+    kind: "template",
+    template,
+    language: TEMPLATES[template].language,
+    params,
+    preview: fillTemplate(template, params),
+    amount,
+  };
+}
 
-  if (kind === "intro") {
-    const params = [r.owner, sender];
-    return { kind: "template", template: "new_owner_intro", params, preview: fillTemplate("new_owner_intro", params) };
-  }
+export function renderTemplate(
+  r: Retailer,
+  kind: Exclude<SendKind, "text">,
+  facts: RenderFacts = {},
+): RenderedMessage | { error: string } {
+  const sender = env.senderName();
+  const due = collectible(r);
+
+  if (kind === "intro") return tpl("new_owner_intro", [r.owner, sender]);
 
   if (kind === "thanks") {
-    const last = [...db().payments]
-      .filter((p) => p.retailerId === r.id && p.status === "confirmed")
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    const last = facts.lastConfirmedPayment;
     if (!last) return { error: `No confirmed payment from ${r.shop} to thank them for.` };
-    const params = [r.owner, rupees(last.amount), rupees(due), sender];
-    return {
-      kind: "template",
-      template: "payment_received_thanks",
-      params,
-      preview: fillTemplate("payment_received_thanks", params),
-      amount: last.amount,
-    };
+    return tpl("payment_received_thanks", [r.owner, rupees(last), rupees(due), sender], last);
   }
 
   const template = REMINDER_TEMPLATE_BY_TIER[r.tier];
   if (!template) return { error: `No reminder template exists for the "${r.tier}" tier.` };
 
-  let params: string[];
   switch (template) {
     case "payment_reminder_gentle":
-      params = [r.owner, r.shop, rupees(due), sender];
-      break;
+      return tpl(template, [r.owner, r.shop, rupees(due), sender], due);
     case "payment_reminder_due":
-      params = [r.owner, r.shop, openInvoices(r).map((i) => i.id).join(", "), rupees(due), sender];
-      break;
+      return tpl(template, [r.owner, r.shop, collectibleInvoices(r).map((i) => i.id).join(", "), rupees(due), sender], due);
     case "payment_plan_offer":
-      params = [r.owner, rupees(due), rupees(weeklyInstalment(due)), sender];
-      break;
+      return tpl(template, [r.owner, rupees(due), rupees(weeklyInstalment(due)), sender], due);
     default:
       return { error: `Template ${template} is not a reminder.` };
   }
-  return { kind: "template", template, params, preview: fillTemplate(template, params), amount: due };
 }
 
 /**
@@ -75,12 +81,13 @@ export function renderFreeText(r: Retailer, draft: string): RenderedMessage | { 
   if (/[₹]|\b(rs\.?|inr)\b|\d/i.test(withoutSlots)) {
     return { error: "Free text may not contain numbers or amounts. Use {{due}} or {{invoices}} slots instead." };
   }
-  const due = outstanding(r);
+  if (/\{\{|\}\}/.test(withoutSlots)) return { error: "Unknown {{slot}} in the draft." };
+  const due = collectible(r);
   const values: Record<string, string> = {
     name: r.owner,
     shop: r.shop,
     due: rupees(due),
-    invoices: openInvoices(r).map((i) => i.id).join(", "),
+    invoices: collectibleInvoices(r).map((i) => i.id).join(", "),
     sender: env.senderName(),
   };
   const preview = draft.replace(/\{\{\s*(name|shop|due|invoices|sender)\s*\}\}/g, (_, k: string) => values[k]!);

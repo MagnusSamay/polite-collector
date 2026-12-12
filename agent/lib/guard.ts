@@ -1,6 +1,6 @@
 import { env, type WhatsAppMode } from "./env";
 import { toE164 } from "./phone";
-import { db, hasOpenDispute, outstanding } from "./store";
+import { collectible } from "./store";
 import type { Retailer } from "./types";
 
 export type GuardResult = { ok: true } | { ok: false; reason: string };
@@ -61,8 +61,14 @@ export function checkSend(
       reason: `${r.shop} is on hold (open issue). No reminders until Gurpreet clears the hold.`,
     };
   }
-  if (opts.kind === "reminder" && hasOpenDispute(r.id)) {
+  if (opts.kind === "reminder" && r.blanketDispute) {
     return { ok: false, reason: `${r.shop} has an open dispute. Settle it before any reminder.` };
+  }
+  if ((opts.kind === "reminder" || opts.kind === "text") && r.pendingClaims > 0) {
+    return {
+      ok: false,
+      reason: `${r.shop} says they already paid (${r.pendingClaims} unverified claim${r.pendingClaims > 1 ? "s" : ""}). Confirm or reject the claim before reminding them.`,
+    };
   }
 
   // 2. Phone, verification and consent.
@@ -88,8 +94,8 @@ export function checkSend(
   if (opts.kind === "intro" && !r.ownerChanged) {
     return { ok: false, reason: `The intro message is only for shops that changed owner.` };
   }
-  if (opts.kind === "reminder" && outstanding(r) <= 0) {
-    return { ok: false, reason: `${r.shop} owes nothing. No reminder needed.` };
+  if (opts.kind === "reminder" && collectible(r) <= 0) {
+    return { ok: false, reason: `${r.shop} owes nothing that isn't disputed. No reminder needed.` };
   }
   if (opts.text !== undefined) {
     const word = threatWord(opts.text);
@@ -122,9 +128,4 @@ export function checkSend(
   }
 
   return { ok: true };
-}
-
-/** Make sure we never send the same message twice. */
-export function alreadySent(key: string): boolean {
-  return db().outbox.some((o) => o.key === key && o.status !== "failed");
 }
