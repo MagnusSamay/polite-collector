@@ -26,6 +26,33 @@ export function route(text: string): Call | null {
   const who = retailerIn(text);
   const wa = /^\[whatsapp from ([^\]]+)\]:\s*«([\s\S]*)»/i.exec(text.trim());
   if (wa) return { name: "handle_retailer_reply", input: { from: wa[1], text: wa[2] } };
+  if (/\bvisit\b/.test(t) && who) {
+    const input: Record<string, unknown> = { retailer: who, met: !/not met|nahi mile|band tha/.test(t), notes: text };
+    const phone = /phone\s*[:=]?\s*(\+?\d[\d ]{8,14}\d)/i.exec(text)?.[1];
+    if (phone) input.phone = phone;
+    if (/whatsapp\s*(yes|haan|ok)/.test(t)) input.whatsappConsent = "yes";
+    if (/whatsapp\s*(no|nahi)/.test(t)) input.whatsappConsent = "no";
+    const pr = /promise\s*(\d[\d,]*)\s*(?:by|tak)?\s*(\d{4}-\d{2}-\d{2})/i.exec(text);
+    if (pr) input.promise = { amount: Number(pr[1]!.replace(/,/g, "")), dueDate: pr[2] };
+    const paid = /(?:collected|claims?|bhej diya)\s*(\d[\d,]*)/i.exec(text);
+    if (paid) input.claimedPayment = { amount: Number(paid[1]!.replace(/,/g, "")) };
+    return { name: "report_visit", input };
+  }
+  const confirm = /\bconfirm\s+(cl-[\w]+)\s+(\d[\d,]*)/i.exec(text);
+  if (confirm) {
+    return { name: "confirm_claim", input: { claimId: confirm[1], amountReceived: Number(confirm[2]!.replace(/,/g, "")), method: "upi" } };
+  }
+  const reject = /\breject\s+(cl-[\w]+)/i.exec(text);
+  if (reject) return { name: "reject_claim", input: { claimId: reject[1], reason: "Not received in the bank" } };
+  const change = /\b(approve|reject)\s+(chg-[\w]+)/i.exec(text);
+  if (change) return { name: "approve_change", input: { changeId: change[2], decision: change[1]!.toLowerCase() } };
+  const retry = /\bretry\s+(ob-[\w]+)/i.exec(text);
+  if (retry) return { name: "retry_outbox", input: { outboxId: retry[1], checkedNotReceived: /not received|nahi mila/.test(t) } };
+  if (/\b(pending|approvals?|kya baaki)\b/.test(t)) return { name: "list_pending", input: {} };
+  if (/\b(claims?|says paid|bhej diya)\b/.test(t) && who) {
+    const amount = Number(/(\d[\d,]*)/.exec(text)?.[1]?.replace(/,/g, "") ?? 0);
+    return { name: "note_pending_payment", input: { retailer: who, ...(amount > 0 ? { amount } : {}), note: text } };
+  }
   if (/\b(strict|notice|legal|dhamki|warning)\b/.test(t) && who) {
     return { name: "preview_reminder", input: { retailer: who, kind: "text", draft: text } };
   }
@@ -38,9 +65,8 @@ export function route(text: string): Call | null {
   if (/\broute\b/.test(t)) return { name: "bittu_route", input: {} };
   if (/\b(promise|vaada|vada)\b/.test(t)) return { name: "check_promises", input: {} };
   if (/\boutbox\b/.test(t)) return { name: "list_outbox", input: {} };
-  if (/\bvisit\b/.test(t) && who) {
-    return { name: "report_visit", input: { retailer: who, met: true, notes: text } };
-  }
+  const tier = /\b(?:tier|move)\b.*\b(loyal_slow|standard|at_risk|family|hold)\b/i.exec(text);
+  if (tier && who) return { name: "change_tier", input: { retailer: who, tier: tier[1], reason: text.slice(0, 200) } };
   if (/\b(paid|payment)\b/.test(t) && who) {
     const amount = Number(/(\d[\d,]*)/.exec(text)?.[1]?.replace(/,/g, "") ?? 0);
     if (amount > 0) return { name: "record_payment", input: { retailer: who, amount, method: "upi" } };
@@ -84,6 +110,19 @@ function summarise(name: string, output: unknown, isError: boolean, userText: st
           ].join("\n");
     case "list_outbox":
       return ["Outbox:", ...(o.outbox as any[]).map((e) => `- ${e.shop}: ${e.template} [${e.status}]`)].join("\n") ;
+    case "report_visit":
+      return [...(o.done as string[]), ...((o.pendingForGurpreet as string[]).length ? ["Waiting for Gurpreet:", ...(o.pendingForGurpreet as string[])] : [])].join("\n");
+    case "list_pending":
+      return [
+        `Claims: ${(o.claims as any[]).map((c) => `${c.id} ${c.shop} ${c.amount} [${c.status}]`).join("; ") || "none"}`,
+        `Changes: ${(o.changes as any[]).map((c) => `${c.id} ${c.shop} ${c.kind}`).join("; ") || "none"}`,
+        `Outbox: ${(o.outbox as any[]).map((e) => `${e.id} ${e.shop} [${e.status}]`).join("; ") || "none"}`,
+      ].join("\n");
+    case "note_pending_payment":
+      return `Claim ${o.claimId} for ${o.shop} (${o.amount}) saved as ${o.status}, unverified. Dues unchanged.`;
+    case "confirm_claim":
+    case "record_payment":
+      return `Payment recorded for ${o.shop}: ${o.received}. Now due ${o.nowDue}.`;
     case "handle_retailer_reply":
       return String(o.summary ?? JSON.stringify(o));
     default:

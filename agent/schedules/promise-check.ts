@@ -4,7 +4,6 @@ import telegram from "../channels/telegram";
 import { env } from "../lib/env";
 import { sweepPromises } from "../lib/insights";
 import { gurpreetAuth } from "../lib/roles";
-import { save } from "../lib/store";
 
 // Every evening 18:30 India time: alert Gurpreet about broken promises.
 // Silent when nothing broke, so he isn't pinged for nothing.
@@ -17,8 +16,7 @@ export default defineSchedule({
       console.warn("[promise-check] GURPREET_TELEGRAM_CHAT_ID is not set; nothing sent.");
       return;
     }
-    const broken = sweepPromises();
-    save();
+    const broken = await sweepPromises();
     if (broken.length === 0) return;
     const lines = broken.map((b) => `- ${b.shop}: ${b.amount} promised by ${b.dueDate}, received ${b.paidSince}`);
     waitUntil(

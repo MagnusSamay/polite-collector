@@ -5,7 +5,7 @@
 //
 // Run: npm run test:telegram
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -132,6 +132,15 @@ async function main() {
   let reply = await waitFor("focus reply", () => messagesTo(GURPREET, mark).find((c) => /focus/i.test(c.body.text)));
   check("Gurpreet asks for the focus list → gets it", /Arora General Store/.test(reply.body.text), reply.body.text);
 
+  // 1b. Telegram re-delivers the same update → handled once
+  mark = calls.length;
+  const dup = messageUpdate(GURPREET, "Jain ka hisaab");
+  await Promise.all([postUpdate(dup), postUpdate(dup)]);
+  await postUpdate(dup);
+  await waitFor("dup reply", () => messagesTo(GURPREET, mark).find((c) => /Jain Kirana/.test(c.body.text)));
+  await sleep(3000);
+  check("Same Telegram update delivered 3 times → answered once", messagesTo(GURPREET, mark).filter((c) => /Jain Kirana/.test(c.body.text)).length === 1);
+
   // 2. Strict notice to Malhotra → refused, in-person line offered
   mark = calls.length;
   await postUpdate(messageUpdate(GURPREET, "Send Malhotra a strict notice"));
@@ -187,14 +196,9 @@ async function main() {
       data: approve.callback_data,
     },
   });
-  reply = await waitFor("send result", () => messagesTo(GURPREET, mark).find((c) => /outbox/i.test(c.body.text)), 30000);
-  const ledger = JSON.parse(readFileSync(join(dataDir, "ledger.json"), "utf8"));
-  const entry = ledger.outbox.find((o: any) => o.retailerId === "arora");
-  check(
-    "Tap Approve → an outbox entry appears (simulated, WhatsApp off)",
-    !!entry && entry.status === "simulated" && entry.template === "payment_plan_offer" && entry.amount === 185000,
-    `${reply.body.text}\noutbox: ${JSON.stringify(entry)}`,
-  );
+  reply = await waitFor("send result", () => messagesTo(GURPREET, mark).find((c) => /outbox|not done/i.test(c.body.text)), 30000);
+  check("Tap Approve → outbox entry written (simulated, WhatsApp off)", /simulated/.test(reply.body.text), reply.body.text);
+  // The row itself is checked in Postgres after eve stops (see afterStop).
 
   // 5. Stranger → nothing at all
   mark = calls.length;
@@ -215,6 +219,44 @@ async function main() {
   reply = await waitFor("bittu lookup", () => messagesTo(BITTU, mark)[0]);
   check("Bittu looks up an account → allowed", /Jain Kirana/.test(reply.body.text), reply.body.text);
 
+  // 6b. Part C: Bittu's visit report → notes/promise saved; phone, consent and money only pending
+  mark = calls.length;
+  await postUpdate(messageUpdate(BITTU, "visit Jain: met owner, phone 98000 00099, whatsapp yes, promise 10000 by 2026-12-30, collected 5000"));
+  reply = await waitFor("visit reply", () => messagesTo(BITTU, mark)[0]);
+  check(
+    "Bittu reports a visit → promise saved; phone, consent and cash claim wait for Gurpreet",
+    /Visit to Jain Kirana saved/.test(reply.body.text) && /Promise ₹10,000/.test(reply.body.text) && /waits for Gurpreet/.test(reply.body.text),
+    reply.body.text,
+  );
+
+  mark = calls.length;
+  await postUpdate(messageUpdate(GURPREET, "pending kya hai"));
+  reply = await waitFor("pending list", () => messagesTo(GURPREET, mark).find((c) => /Claims:/.test(c.body.text)));
+  const claimId = /(cl-[0-9a-f]{8})/.exec(reply.body.text)?.[1];
+  const changeIds = [...reply.body.text.matchAll(/(chg-[0-9a-f]{8})/g)].map((m: RegExpMatchArray) => m[1]);
+  check("Gurpreet sees the pending claim and changes", !!claimId && changeIds.length === 2, reply.body.text);
+
+  // Bittu can't confirm money
+  mark = calls.length;
+  await postUpdate(messageUpdate(BITTU, `confirm ${claimId} 5000`));
+  reply = await waitFor("bittu confirm", () => messagesTo(BITTU, mark)[0]);
+  check("Bittu tries to confirm the claim → denied by role", /salesman/i.test(reply.body.text) && !/Payment recorded/.test(reply.body.text), reply.body.text);
+
+  // Gurpreet confirms a PARTIAL amount; Bittu tapping the card is ignored
+  mark = calls.length;
+  await postUpdate(messageUpdate(GURPREET, `confirm ${claimId} 4000`));
+  const payCard = await waitFor("confirm card", () => messagesTo(GURPREET, mark).find((c) => c.body.reply_markup?.inline_keyboard?.length));
+  check("Claim confirmation shows an Approve card with the new due", /PARTIAL/.test(payCard.body.text) && /₹42,500 → ₹38,500/.test(payCard.body.text), payCard.body.text);
+  const payApprove = (payCard.body.reply_markup.inline_keyboard as any[][]).flat().find((b) => /approve/i.test(b.text));
+  mark = calls.length;
+  await tap(payCard, payApprove.callback_data, BITTU);
+  await sleep(3000);
+  check("Someone else tapping Gurpreet's Approve → nothing recorded", !messagesTo(GURPREET, mark).some((c) => /Payment recorded/.test(c.body.text)));
+  mark = calls.length;
+  await tap(payCard, payApprove.callback_data, GURPREET);
+  reply = await waitFor("payment result", () => messagesTo(GURPREET, mark).find((c) => /Payment recorded|Not done/.test(c.body.text)), 30000);
+  check("Gurpreet approves → ₹4,000 applied, due now ₹38,500", /₹4,000/.test(reply.body.text) && /₹38,500/.test(reply.body.text), reply.body.text);
+
   // 7. Gurpreet in a group chat → ignored (private chats only)
   mark = calls.length;
   await postUpdate(messageUpdate(GURPREET, "/ask Arora ka hisaab", "group"));
@@ -224,6 +266,18 @@ async function main() {
   // 8. Wrong webhook secret → rejected
   const bad = await postUpdate(messageUpdate(GURPREET, "hi"), "wrong-secret");
   check("Webhook with the wrong secret token → rejected", bad === 401 || bad === 403, `status ${bad}`);
+}
+
+async function tap(card: Call, data: string, fromId: string) {
+  await postUpdate({
+    update_id: updateId++,
+    callback_query: {
+      id: `cb-${Date.now()}-${fromId}`,
+      from: { id: Number(fromId), is_bot: false, first_name: `User${fromId}` },
+      message: { message_id: approvalMessageId(card), date: Math.floor(Date.now() / 1000), chat: { id: Number(GURPREET), type: "private" }, text: card.body.text },
+      data,
+    },
+  });
 }
 
 // The fake server hands out ids in order; remember which id each sendMessage got.
@@ -237,17 +291,49 @@ function approvalMessageId(c: Call): number {
   return idByCall.get(c) ?? 0;
 }
 
+// PGlite allows one process at a time: inspect the database once eve exited.
+async function afterStop() {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = new PGlite(join(dataDir, "pglite"));
+  const { rows } = await db.query<any>(`SELECT o.*, a.status AS approval_status FROM outbox o LEFT JOIN approval_requests a ON a.id = o.approval_id WHERE o.retailer_id = 'arora'`);
+  const e = rows[0];
+  check(
+    "Outbox row in Postgres: simulated, plan-offer template, ledger amount, approval used",
+    rows.length === 1 && e.status === "simulated" && e.template === "payment_plan_offer" && Number(e.amount) === 185000 && e.approval_status === "used",
+    JSON.stringify(rows.map((r: any) => ({ status: r.status, template: r.template, amount: r.amount, approval: r.approval_status }))),
+  );
+  const audit = await db.query<any>(`SELECT action FROM audit_log WHERE action IN ('approval_used','outbox_simulated')`);
+  check("Audit log records the approval and the outbox write", audit.rows.length >= 2, JSON.stringify(audit.rows));
+  const claims = await db.query<any>(`SELECT status, confirmed_amount FROM payment_claims WHERE retailer_id = 'jain'`);
+  const phone = await db.query<any>(`SELECT value, verified FROM retailer_identities WHERE retailer_id = 'jain' AND kind = 'phone' AND active`);
+  check(
+    "Claim is partially_confirmed; Bittu's phone NOT applied without approval",
+    claims.rows[0]?.status === "partially_confirmed" && Number(claims.rows[0]?.confirmed_amount) === 4000 && phone.rows[0]?.value === "+919800000002",
+    JSON.stringify({ claims: claims.rows, phone: phone.rows }),
+  );
+  await db.close();
+}
+
+async function stopEve() {
+  if (!eve?.pid) return;
+  const exited = new Promise((r) => eve!.once("exit", r));
+  try {
+    process.kill(-eve.pid, "SIGTERM");
+  } catch {}
+  await Promise.race([exited, sleep(5000)]);
+}
+
 main()
+  .then(async () => {
+    await stopEve();
+    await afterStop();
+  })
   .catch((e) => {
     console.error(e);
     failures++;
   })
-  .finally(() => {
-    if (eve?.pid) {
-      try {
-        process.kill(-eve.pid, "SIGTERM");
-      } catch {}
-    }
+  .finally(async () => {
+    await stopEve();
     fake.close();
     console.log(failures === 0 ? "\nAll Telegram checks passed." : `\n${failures} check(s) failed.`);
     process.exit(failures === 0 ? 0 : 1);

@@ -10,6 +10,19 @@ export interface AuthLike {
   attributes?: Record<string, unknown>;
 }
 
+/** Tools only Gurpreet may call (each also checks this itself, see requireRole). */
+export const OWNER_ONLY = new Set([
+  "send_reminder",
+  "retry_outbox",
+  "record_payment",
+  "confirm_claim",
+  "reject_claim",
+  "change_tier",
+  "set_credit_limit",
+  "approve_change",
+  "resolve_dispute",
+]);
+
 /** Tools each non-owner role may call. Owners may call every tool. */
 export const ROLE_TOOLS: Record<Exclude<Role, "owner">, ReadonlySet<string>> = {
   salesman: new Set(["get_account", "bittu_route", "log_dispute", "record_promise", "report_visit"]),
@@ -56,7 +69,39 @@ export function roleOf(auth: AuthLike | null | undefined): Role {
 
 export function toolAllowed(role: Role, toolName: string): boolean {
   if (role === "owner") return true;
-  return ROLE_TOOLS[role].has(toolName);
+  const allowed = ROLE_TOOLS[role as Exclude<Role, "owner">];
+  return allowed ? allowed.has(toolName) : false; // unknown role: fail closed
+}
+
+export class ForbiddenError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ForbiddenError";
+  }
+}
+
+/** Minimal tool/approval context we read. */
+interface CtxLike {
+  session: { auth: { current: unknown } };
+}
+
+/**
+ * Tool-level authorization: call first thing in every tool's execute.
+ * The role is derived from the authenticated caller (roleOf), never from
+ * tool input or message text. Unknown or missing roles fail closed.
+ */
+export function requireRole(ctx: CtxLike, toolName: string): { id: string; role: Role } {
+  const auth = ctx.session.auth.current as AuthLike | null;
+  const role = roleOf(auth);
+  if (!toolAllowed(role, toolName)) {
+    throw new ForbiddenError(`Role "${role}" may not use ${toolName}.`);
+  }
+  return { id: auth?.principalId ?? "unknown", role };
+}
+
+/** True when the approver of a call is Gurpreet himself. */
+export function isOwner(principal: AuthLike | null | undefined): boolean {
+  return roleOf(principal) === "owner";
 }
 
 /** Auth for Gurpreet's Telegram chat, same shape as eve's defaultTelegramAuth. */

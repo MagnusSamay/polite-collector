@@ -53,3 +53,33 @@ export const REMINDER_TEMPLATE_BY_TIER: Partial<Record<Tier, TemplateName>> = {
 export function fillTemplate(name: TemplateName, params: string[]): string {
   return TEMPLATES[name].body.replace(/\{\{(\d+)\}\}/g, (_, n) => params[Number(n) - 1] ?? `{{${n}}}`);
 }
+
+/**
+ * Check a template message before it can be approved or sent:
+ * - the template exists locally and its language matches;
+ * - in sandbox/live, Meta has approved it for this number
+ *   (WHATSAPP_APPROVED_TEMPLATES lists name:language);
+ * - the parameter count matches and every parameter is a non-empty single
+ *   line within Meta's limits.
+ */
+export function validateTemplate(
+  name: string,
+  language: string,
+  params: string[],
+  mode: "off" | "sandbox" | "live",
+  approved: string[],
+): string | null {
+  const t = TEMPLATES[name as TemplateName];
+  if (!t) return `Template "${name}" does not exist.`;
+  if (t.language !== language) return `Template ${name} is approved in "${t.language}", not "${language}".`;
+  if (mode !== "off" && !approved.includes(`${name}:${language}`)) {
+    return `Template ${name} (${language}) is not in WHATSAPP_APPROVED_TEMPLATES, so Meta has not approved it for this number.`;
+  }
+  if (params.length !== t.params) return `Template ${name} needs ${t.params} values, got ${params.length}.`;
+  for (const [i, p] of params.entries()) {
+    if (!p || !p.trim()) return `Template ${name} value {{${i + 1}}} is empty.`;
+    if (/[\n\t]| {5,}/.test(p)) return `Template ${name} value {{${i + 1}}} has a line break, tab or long spaces.`;
+    if (p.length > 1024) return `Template ${name} value {{${i + 1}}} is too long.`;
+  }
+  return null;
+}
