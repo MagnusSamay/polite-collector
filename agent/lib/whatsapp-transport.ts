@@ -25,7 +25,11 @@ export function graphPayload(e: OutboxEntry): Record<string, unknown> {
       template: {
         name: e.template,
         language: { code: e.language },
-        components: [{ type: "body", parameters: (e.params ?? []).map((text) => ({ type: "text", text })) }],
+        components: [
+          { type: "body", parameters: (e.params ?? []).map((text) => ({ type: "text", text })) },
+          // Dynamic URL button: Meta appends this value to the template's button URL.
+          ...(e.buttonParams ?? []).map((text, index) => ({ type: "button", sub_type: "url", index: String(index), parameters: [{ type: "text", text }] })),
+        ],
       },
     };
   }

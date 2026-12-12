@@ -123,6 +123,22 @@ function summarise(name: string, output: unknown, isError: boolean, userText: st
     case "confirm_claim":
     case "record_payment":
       return `Payment recorded for ${o.shop}: ${o.received}. Now due ${o.nowDue}.`;
+    case "change_tier":
+      return `Done: tier changed from ${o.from} to ${o.to}.`;
+    case "set_credit_limit":
+      return `Done: credit limit updated.`;
+    case "approve_change":
+      return `Done: change ${o.change} (${o.kind}) ${o.decision}d.`;
+    case "reject_claim":
+      return `Claim ${o.claim} rejected. Dues unchanged.`;
+    case "resolve_dispute":
+      return `Dispute ${o.disputeId} resolved.`;
+    case "log_dispute":
+      return `Dispute logged for ${o.dispute.shop} (${o.dispute.bill}). ${o.note}`;
+    case "record_promise":
+      return `Promise recorded: ${o.promise.shop} ${o.promise.amount} by ${o.promise.dueDate}.`;
+    case "retry_outbox":
+      return `${o.message}\nOutbox ${o.outboxId}: ${o.status}.`;
     case "handle_retailer_reply":
       return String(o.summary ?? JSON.stringify(o));
     default:

@@ -216,4 +216,12 @@ CREATE TABLE audit_log (
   detail jsonb NOT NULL DEFAULT '{}'::jsonb
 )
 `,
+  `
+-- Pay links (UPI): the approved button value and the exact upi:// link the
+-- pay page opens. The amount in pay_upi is the one Gurpreet approved.
+ALTER TABLE outbox ADD COLUMN button_params jsonb;
+ALTER TABLE outbox ADD COLUMN pay_token text;
+ALTER TABLE outbox ADD COLUMN pay_upi text;
+CREATE UNIQUE INDEX outbox_pay_token_live ON outbox (pay_token) WHERE pay_token IS NOT NULL AND status NOT IN ('failed','cancelled')
+`,
 ];

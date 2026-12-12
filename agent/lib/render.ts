@@ -17,6 +17,12 @@ export interface RenderedMessage {
   params?: string[];
   preview: string;
   amount?: number;
+  /** For reminders: what a UPI pay link would ask for, and which bills it covers. */
+  pay?: { amount: number; bills: string[] };
+  /** Set when the message carries a pay-link button (see outbox.prepare). */
+  buttonParams?: string[];
+  payUpi?: string;
+  payUrl?: string;
 }
 
 /** Facts from the ledger that some templates need besides the retailer view. */
@@ -29,7 +35,7 @@ export function weeklyInstalment(total: number): number {
   return Math.max(5000, roundUp(total / 8, 5000));
 }
 
-function tpl(template: TemplateName, params: string[], amount?: number): RenderedMessage {
+function tpl(template: TemplateName, params: string[], amount?: number, pay?: RenderedMessage["pay"]): RenderedMessage {
   return {
     kind: "template",
     template,
@@ -37,6 +43,7 @@ function tpl(template: TemplateName, params: string[], amount?: number): Rendere
     params,
     preview: fillTemplate(template, params),
     amount,
+    pay,
   };
 }
 
@@ -59,13 +66,17 @@ export function renderTemplate(
   const template = REMINDER_TEMPLATE_BY_TIER[r.tier];
   if (!template) return { error: `No reminder template exists for the "${r.tier}" tier.` };
 
+  const bills = collectibleInvoices(r).map((i) => i.id);
   switch (template) {
     case "payment_reminder_gentle":
-      return tpl(template, [r.owner, r.shop, rupees(due), sender], due);
+      return tpl(template, [r.owner, r.shop, rupees(due), sender], due, { amount: due, bills });
     case "payment_reminder_due":
-      return tpl(template, [r.owner, r.shop, collectibleInvoices(r).map((i) => i.id).join(", "), rupees(due), sender], due);
-    case "payment_plan_offer":
-      return tpl(template, [r.owner, rupees(due), rupees(weeklyInstalment(due)), sender], due);
+      return tpl(template, [r.owner, r.shop, bills.join(", "), rupees(due), sender], due, { amount: due, bills });
+    case "payment_plan_offer": {
+      // The pay link asks for ONE instalment, never more than what is due.
+      const weekly = weeklyInstalment(due);
+      return tpl(template, [r.owner, rupees(due), rupees(weekly), sender], due, { amount: Math.min(weekly, due), bills });
+    }
     default:
       return { error: `Template ${template} is not a reminder.` };
   }

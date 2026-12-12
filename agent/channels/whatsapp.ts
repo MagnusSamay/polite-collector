@@ -8,6 +8,8 @@ import { applyStatus } from "../lib/outbox";
 import { maskPhone, toE164 } from "../lib/phone";
 import { quoteSafe } from "../lib/retailer-reply";
 import { audit, newId } from "../lib/store";
+import { demoEnabled } from "../lib/demo-feed";
+import demo from "./demo";
 import telegram from "./telegram";
 
 // Meta WhatsApp Cloud API webhook: https://<PUBLIC_URL>/eve/v1/whatsapp
@@ -167,14 +169,15 @@ export default defineChannel({
 
       const chatId = env.gurpreetChatId();
       for (const h of handoffs) {
-        if (!chatId) {
+        if (!chatId && !demoEnabled()) {
           console.warn("[whatsapp] GURPREET_TELEGRAM_CHAT_ID not set; inbound stored but not forwarded.");
           break;
         }
         const label = h.shop ?? `unknown number ${maskPhone(toE164(h.waId))}`;
+        // Localhost demo (POLITE_DEMO_UI=1): Gurpreet's inbox is the demo page.
+        const dest = demoEnabled() ? ctx.to(demo, { as: "gurpreet" }) : ctx.to(telegram, { chatId: chatId! });
         ctx.waitUntil(
-          ctx
-            .to(telegram, { chatId })
+          dest
             .send(`[WhatsApp from ${label}]: «${quoteSafe(h.text)}»`, {
               // Server-set identity. The retailer role may only call handle_retailer_reply.
               auth: {

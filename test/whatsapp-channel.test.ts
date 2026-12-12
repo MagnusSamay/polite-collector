@@ -180,7 +180,11 @@ async function main() {
       WHATSAPP_API_BASE_URL: `http://127.0.0.1:${FAKE_PORT}/graph`,
       WHATSAPP_ALLOWED_RECIPIENTS: "+919800000003,+919800000001",
       // payment_plan_offer (Arora's template) deliberately NOT approved.
-      WHATSAPP_APPROVED_TEMPLATES: "payment_reminder_gentle:hi,payment_reminder_due:hi,payment_received_thanks:hi",
+      WHATSAPP_APPROVED_TEMPLATES: "payment_reminder_gentle:hi,payment_reminder_gentle_v2:hi,payment_reminder_due:hi,payment_received_thanks:hi",
+      UPI_VPA: "gurpreetdist@okhdfc",
+      UPI_PAYEE_NAME: "Gurpreet Distributors",
+      PUBLIC_URL: BASE,
+      PAY_LINK_SECRET: "test-pay-link-secret-0123456789abcdef",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -220,17 +224,30 @@ async function main() {
   await tap(card, /approve/i);
   reply = await replySince(mark, /Sent on WhatsApp|Not done/, 30000);
   const sent = graphCalls().slice(g0)[0];
+  const button = sent?.body.template?.components?.[1];
+  const token = button?.parameters?.[0]?.text as string | undefined;
   check(
-    "Retry after approval → Graph API gets the approved template with ledger values",
+    "Retry after approval → Graph API gets the approved template with ledger values and a Pay-now button",
     /Sent on WhatsApp \(sandbox\)/.test(reply.body.text) &&
       sent?.headers.authorization === "Bearer TEST-ACCESS-TOKEN" &&
       sent?.path === `/graph/${PHONE_ID}/messages` &&
       sent?.body.to === SHARMA_WA &&
-      sent?.body.template?.name === "payment_reminder_gentle" &&
+      sent?.body.template?.name === "payment_reminder_gentle_v2" &&
       sent?.body.template?.language?.code === "hi" &&
       sent?.body.template?.components?.[0]?.parameters?.length === 4 &&
-      sent?.body.template?.components?.[0]?.parameters?.[2]?.text === "₹18,000",
+      sent?.body.template?.components?.[0]?.parameters?.[2]?.text === "₹18,000" &&
+      button?.type === "button" && button?.sub_type === "url" && /^[A-Za-z0-9_-]{22}$/.test(token ?? ""),
     `${reply.body.text}\n${JSON.stringify(sent?.body)}`,
+  );
+  check("Approval card showed the pay link amount", /Pay now ₹18,000/.test(card.body.text), card.body.text);
+
+  // Pay page behind the button: approved amount, UPI link with bill note, QR; bad tokens rejected
+  const payPage = await (await fetch(`${BASE}/eve/v1/pay/${token}`)).text();
+  const badPage = await (await fetch(`${BASE}/eve/v1/pay/AAAAAAAAAAAAAAAAAAAAAA`)).text();
+  check(
+    "Pay page shows ₹18,000, a upi:// link with the bill number, and a QR; a made-up token is refused",
+    /₹18,000/.test(payPage) && /upi:\/\/pay\?pa=gurpreetdist%40okhdfc[^"]*am=18000\.00[^"]*tn=INV-1120/.test(payPage) && /<svg/.test(payPage) && /not valid/.test(badPage) && !/₹/.test(badPage),
+    payPage.slice(0, 300),
   );
 
   // 4. Guard in sandbox mode

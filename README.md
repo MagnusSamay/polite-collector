@@ -4,6 +4,14 @@ A collections assistant for **Gurpreet Distributors** (FMCG, Ludhiana), built on
 
 > Status: core, Telegram (Part A), WhatsApp (Part B), Bittu's visit reports (Part C) and safety evals (Part D) are implemented and tested **offline against fakes**. Going live needs the steps in [docs/CHECKLISTS.md](docs/CHECKLISTS.md); a sandbox pass is not production readiness.
 
+## See it in a browser (no keys needed)
+
+```bash
+npm run demo     # then open http://localhost:2000/eve/v1/demo
+```
+
+Chat as Gurpreet or Bittu, tap Approve/Deny cards (or try tapping as Bittu), send simulated retailer WhatsApp messages, and watch the Postgres ledger, outbox, claims and audit log update live. The demo routes answer only on localhost and only with `POLITE_DEMO_UI=1`; WhatsApp stays OFF and the model is the offline script.
+
 ## Run it offline (no keys needed)
 
 Needs Node 24+.
@@ -81,5 +89,15 @@ To fire a schedule by hand in dev: `curl -X POST http://localhost:2000/eve/v1/de
 Outbox states: `queued → sending → sent → delivered → read`. A send that Meta definitely refused is retried (temporary errors, up to 3 tries) or marked `failed`. A send that **may** have gone out (timeout, 5xx) becomes `unknown` and is never resent automatically; Gurpreet checks with the shop, then `retry_outbox`.
 
 Incoming messages (`https://<PUBLIC_URL>/eve/v1/whatsapp`) are checked against `X-Hub-Signature-256`, de-duplicated by event id, stored, and handed to Gurpreet's Telegram. The sender is matched by WhatsApp id, or by a phone Gurpreet already verified; the WhatsApp id is stored separately and never assumed to be the phone number. "Bhej diya" becomes an unverified claim; "STOP" withdraws consent at once.
+
+### UPI pay link in reminders
+
+With `UPI_VPA`, `PUBLIC_URL` and `PAY_LINK_SECRET` set, reminders use the `_v2` templates, which add a **Pay now** button. WhatsApp only makes `http(s)` links tappable, so the button opens `https://<PUBLIC_URL>/eve/v1/pay/<token>`. That page shows the approved amount, the bill numbers, a QR code and an "Open UPI app" button for `upi://pay?pa=…&am=…&tn=INV-…`.
+
+- The amount comes from the ledger. For a weekly plan offer, the link asks for one instalment.
+- The note carries the bill numbers, so the credit is easy to match later.
+- The token is a 128-bit HMAC tied to one approved message, and it expires after `PAY_LINK_DAYS`.
+- The page changes nothing in the ledger: paying is still only a claim until Gurpreet sees the money.
+- Until Meta approves a `_v2` template (listed in `WHATSAPP_APPROVED_TEMPLATES`), sandbox and live sending use the plain template without the link.
 
 Setup and go-live: [docs/CHECKLISTS.md](docs/CHECKLISTS.md).

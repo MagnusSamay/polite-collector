@@ -5,7 +5,8 @@ import { checkSend, type SendKind } from "./guard";
 import { maskPhone, toE164 } from "./phone";
 import { renderFreeText, renderTemplate, type RenderedMessage } from "./render";
 import { audit, loadRetailer, today, newId, type Actor } from "./store";
-import { validateTemplate } from "./templates";
+import { fillTemplate, TEMPLATES, validateTemplate, WITH_PAY_BUTTON, type TemplateName } from "./templates";
+import { buildPayLink, payLinksEnabled } from "./upi";
 import type { OutboxEntry, Retailer } from "./types";
 import { sendViaMeta } from "./whatsapp-transport";
 
@@ -42,14 +43,25 @@ export async function prepare(
   const message =
     kind === "text" ? renderFreeText(r, draft ?? "") : renderTemplate(r, kind, { lastConfirmedPayment: await lastConfirmedPayment(r.id, t) });
   if ("error" in message) return { refused: message.error };
+  // Upgrade a reminder to its "Pay now" version when pay links are set up and
+  // Meta approved that version (off mode: always, it's only a preview).
+  let key = [r.id, message.template ?? "text", message.amount ?? 0, today()].join(":");
+  const v2 = message.template ? WITH_PAY_BUTTON[message.template] : undefined;
+  if (v2 && message.pay && message.pay.amount > 0 && payLinksEnabled()) {
+    const approvedV2 = mode === "off" || env.approvedTemplates().includes(`${v2}:${TEMPLATES[v2].language}`);
+    if (approvedV2) {
+      key = [r.id, v2, message.amount ?? 0, today()].join(":");
+      const link = buildPayLink(key, message.pay.amount, message.pay.bills);
+      if (link) upgrade(message, v2, link);
+    }
+  }
   if (message.kind === "template") {
-    const bad = validateTemplate(message.template!, message.language!, message.params ?? [], mode, env.approvedTemplates());
+    const bad = validateTemplate(message.template!, message.language!, message.params ?? [], mode, env.approvedTemplates(), message.buttonParams ?? []);
     if (bad) return { refused: bad };
   }
   const toPhone = toE164(r.phone);
   const toWaId = r.waId;
   // retailer + template + amount + date: the same reminder can't go twice in a day.
-  const key = [r.id, message.template ?? "text", message.amount ?? 0, today()].join(":");
   const fp = fingerprint({
     retailerId: r.id,
     toPhone,
@@ -58,11 +70,22 @@ export async function prepare(
     template: message.template ?? null,
     language: message.language ?? null,
     params: message.params ?? null,
+    buttonParams: message.buttonParams ?? null,
+    payUpi: message.payUpi ?? null,
     preview: message.preview,
     amount: message.amount ?? null,
     mode,
   });
   return { retailer: r, message, key, fingerprint: fp, toPhone, toWaId };
+}
+
+function upgrade(m: RenderedMessage, v2: TemplateName, link: { token: string; upi: string; url: string; amount: number }) {
+  m.template = v2;
+  m.language = TEMPLATES[v2].language;
+  m.buttonParams = [link.token];
+  m.payUpi = link.upi;
+  m.payUrl = link.url;
+  m.preview = `${fillTemplate(v2, m.params ?? [])}\n[Pay now ₹${link.amount.toLocaleString("en-IN")} → ${link.url}]`;
 }
 
 export async function alreadySent(key: string, t: Queryable | null = null): Promise<boolean> {
@@ -83,6 +106,9 @@ export function rowToEntry(o: any): OutboxEntry {
     template: o.template ?? null,
     language: o.language ?? null,
     params: o.params ?? null,
+    buttonParams: o.button_params ?? null,
+    payToken: o.pay_token ?? null,
+    payUpi: o.pay_upi ?? null,
     preview: o.preview,
     amount: o.amount ?? null,
     fingerprint: o.fingerprint,
@@ -110,12 +136,13 @@ export async function enqueue(t: Queryable, p: Prepared, approvalId: string, app
   try {
     const [row] = await t.query(
       `INSERT INTO outbox (id, idem_key, approval_id, retailer_id, mode, kind, template, language, params, preview, amount,
-                           fingerprint, to_phone, to_wa_id, status, approved_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+                           fingerprint, to_phone, to_wa_id, status, approved_by, button_params, pay_token, pay_upi)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING *`,
       [
         id, p.key, approvalId, p.retailer.id, mode, p.message.kind, p.message.template ?? null, p.message.language ?? null,
         p.message.params ? JSON.stringify(p.message.params) : null, p.message.preview, p.message.amount ?? null,
         p.fingerprint, p.toPhone, p.toWaId, mode === "off" ? "simulated" : "queued", approver.id,
+        p.message.buttonParams ? JSON.stringify(p.message.buttonParams) : null, p.message.buttonParams?.[0] ?? null, p.message.payUpi ?? null,
       ],
     );
     await audit(t, approver, mode === "off" ? "outbox_simulated" : "outbox_queued", "outbox", id, {

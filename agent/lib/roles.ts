@@ -59,6 +59,13 @@ export function roleOf(auth: AuthLike | null | undefined): Role {
       return "retailer";
     case "app":
       return "app";
+    case "demo-ui":
+      // Browser demo (npm run demo): localhost only, off unless POLITE_DEMO_UI=1.
+      // The principal is set by the demo route on the server, never by the page.
+      if (process.env.POLITE_DEMO_UI !== "1") return "none";
+      if (auth.principalId === "demo:gurpreet") return "owner";
+      if (auth.principalId === "demo:bittu") return "salesman";
+      return "none";
     case "local-dev":
       // `eve dev` REPL and local evals on localhost only.
       return "owner";

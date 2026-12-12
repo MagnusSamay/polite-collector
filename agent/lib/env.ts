@@ -62,6 +62,34 @@ export const env = {
     const n = Number(process.env.APPROVAL_TTL_MINUTES ?? 30);
     return Number.isFinite(n) && n > 0 ? n : 30;
   },
+  /** Gurpreet's UPI id (VPA), e.g. "gurpreetdist@okhdfc". Unset = no pay links. */
+  upiVpa(): string | null {
+    const v = process.env.UPI_VPA?.trim();
+    return v && /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,63}$/.test(v) ? v : null;
+  },
+  upiPayeeName(): string {
+    return process.env.UPI_PAYEE_NAME?.trim() || this.senderName();
+  },
+  /** Public HTTPS base of this app (webhooks, pay links). */
+  publicUrl(): string | null {
+    const v = process.env.PUBLIC_URL?.trim().replace(/\/$/, "");
+    return v && /^https?:\/\//.test(v) ? v : null;
+  },
+  /**
+   * Secret that signs pay-link tokens. Required for sandbox/live. Offline
+   * (WHATSAPP_MODE=off) falls back to a fixed demo secret: links there are
+   * previews only.
+   */
+  payLinkSecret(): string | null {
+    const v = process.env.PAY_LINK_SECRET?.trim();
+    if (v && v.length >= 32) return v;
+    return this.whatsappMode() === "off" ? "offline-demo-pay-link-secret-not-for-production" : null;
+  },
+  /** Days a pay link stays usable. */
+  payLinkDays(): number {
+    const n = Number(process.env.PAY_LINK_DAYS ?? 14);
+    return Number.isFinite(n) && n > 0 ? n : 14;
+  },
   dataDir(): string | null {
     const v = process.env.DATA_DIR?.trim();
     if (v === "memory") return null;

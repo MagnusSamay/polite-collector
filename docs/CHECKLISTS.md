@@ -45,8 +45,13 @@ Automated tests never call Meta or Telegram. `npm run eval` refuses to start if 
 - [ ] Your own test phones are added as recipients in Meta and listed in `WHATSAPP_ALLOWED_RECIPIENTS`. **Never a real retailer's number.**
 - [ ] The demo seed phones are changed to your test phones (via Bittu's `report_visit` → `approve_change`, or by editing `seed.ts` before first run).
 - [ ] Templates are created in WhatsApp Manager exactly as in `agent/lib/templates.ts` (name, language `hi`, body, parameter count). Only those Meta shows as **Approved** are listed in `WHATSAPP_APPROVED_TEMPLATES`.
+- [ ] Pay links, if wanted:
+  - `UPI_VPA`, `UPI_PAYEE_NAME` and a random `PAY_LINK_SECRET` (32+ characters) are set.
+  - The `_v2` templates are created with a **URL button** whose URL is `https://<PUBLIC_URL>/eve/v1/pay/{{1}}`.
+  - Once Meta approves them, they are added to `WHATSAPP_APPROVED_TEMPLATES`.
 - [ ] `WHATSAPP_MODE=sandbox`.
 - [ ] Approve a reminder to a test phone. The message arrives, and the outbox goes `sent` → `delivered` → `read`.
+- [ ] With pay links on: on the test phone, tap **Pay now**. The page shows the same amount as the message. "Open UPI app" opens GPay/PhonePe with the amount and bill note filled in. Pay ₹1 to yourself to check the VPA.
 - [ ] Reply "bhej diya 500" from the test phone:
   - an UNVERIFIED claim appears on Telegram;
   - dues are unchanged;
@@ -65,6 +70,10 @@ The business decides these; none of them can be tested in the sandbox.
 - [ ] Meta Business verification is complete. The production phone number is registered, has a display name approved, and its quality rating and messaging limit are checked.
 - [ ] A permanent **system-user** access token with only `whatsapp_business_messaging` and `whatsapp_business_management`, kept in the host secret store. There is a rotation plan.
 - [ ] Every template used is **Approved** for the production WABA (re-approval is per account). `WHATSAPP_APPROVED_TEMPLATES` matches exactly.
+- [ ] If pay links are on:
+  - `UPI_VPA` is the business account's VPA (a merchant VPA avoids personal-account limits), checked with a real ₹1 payment.
+  - `PUBLIC_URL` is the stable production domain. Old links point at whatever URL was set when they were sent.
+  - `PAY_LINK_SECRET` is in the secret store. Rotating it invalidates links already sent.
 - [ ] Each retailer's consent was collected in person (Bittu → `approve_change`) and recorded in `whatsapp_optins`. STOP handling is tested on the real number.
 - [ ] Each retailer's phone is verified in person. The WhatsApp routing id is learned only from their own inbound message.
 - [ ] `DATABASE_URL` points to managed Postgres with backups and point-in-time recovery. `SEED_DEMO=0`. Migrations run on first start.
