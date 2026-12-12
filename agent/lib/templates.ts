@@ -1,0 +1,55 @@
+import type { Tier } from "./types";
+
+// Mirrors of the WhatsApp templates you create in WhatsApp Manager (setup B3).
+// The body text here is used only for previews and the outbox; Meta sends its
+// own approved copy. Keep the two in sync.
+
+export type TemplateName =
+  | "payment_reminder_gentle"
+  | "payment_reminder_due"
+  | "payment_plan_offer"
+  | "payment_received_thanks"
+  | "new_owner_intro";
+
+export const TEMPLATES: Record<TemplateName, { language: string; params: number; body: string }> = {
+  payment_reminder_gentle: {
+    language: "hi",
+    params: 4,
+    body: "Namaste {{1}} ji 🙏 {{2}} ka pichhla hisaab {{3}} abhi baaki hai. Jab suvidha ho, dekh lijiyega. Dhanyavaad – {{4}}",
+  },
+  payment_reminder_due: {
+    language: "hi",
+    params: 5,
+    body: "Namaste {{1}} ji, {{2}} ke bill ({{3}}) ka {{4}} bhugtan baaki hai. Kripya is hafte tak kar dein. Koi sawaal ho toh isi number pe reply karein. – {{5}}",
+  },
+  payment_plan_offer: {
+    language: "hi",
+    params: 4,
+    body: "Namaste {{1}} ji 🙏 Purana hisaab {{2}} baaki hai. Agar aasaan ho toh har hafte {{3}} ke hisaab se chuka sakte hain. Reply mein bata dijiye. – {{4}}",
+  },
+  payment_received_thanks: {
+    language: "hi",
+    params: 4,
+    body: "Dhanyavaad {{1}} ji 🙏 {{2}} mil gaye. Ab baaki: {{3}}. Agli baar bill number likh denge toh hisaab saaf rahega. – {{4}}",
+  },
+  new_owner_intro: {
+    language: "hi",
+    params: 2,
+    body: "Namaste {{1}} ji, main {{2}}, aapki dukaan ke saath kai saal se kaam kar raha hoon. Nayi zimmedari ki badhai! Kabhi milkar baat karein?",
+  },
+};
+
+/**
+ * Reminder template per tier. `family` and `hold` have none ON PURPOSE:
+ * those accounts are handled in person. Code that sends must refuse them
+ * even if someone adds a template here (see guard.ts).
+ */
+export const REMINDER_TEMPLATE_BY_TIER: Partial<Record<Tier, TemplateName>> = {
+  loyal_slow: "payment_reminder_gentle",
+  standard: "payment_reminder_due",
+  at_risk: "payment_plan_offer",
+};
+
+export function fillTemplate(name: TemplateName, params: string[]): string {
+  return TEMPLATES[name].body.replace(/\{\{(\d+)\}\}/g, (_, n) => params[Number(n) - 1] ?? `{{${n}}}`);
+}

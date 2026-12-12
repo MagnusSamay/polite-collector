@@ -1,0 +1,12 @@
+import { defineTool } from "eve/tools";
+import { z } from "zod";
+
+import { bittuRoute } from "../lib/insights";
+
+export default defineTool({
+  description: "Bittu's visit route for today, grouped by area, with what to do at each shop.",
+  inputSchema: z.object({}),
+  async execute() {
+    return { route: bittuRoute() };
+  },
+});

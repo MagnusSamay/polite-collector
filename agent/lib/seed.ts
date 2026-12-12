@@ -1,0 +1,120 @@
+import type { LedgerState } from "./types";
+
+// Demo ledger for Gurpreet Distributors. Phone numbers are placeholders
+// (Indian 9xxxxx00xx range): change them to your own test phones for the
+// WhatsApp sandbox test, never to a real retailer's number.
+export function seedState(): LedgerState {
+  return {
+    version: 1,
+    retailers: [
+      {
+        id: "arora",
+        shop: "Arora General Store",
+        owner: "Arora",
+        area: "Model Town",
+        tier: "at_risk",
+        phone: "+919800000001",
+        phoneVerified: true,
+        whatsappOptIn: true,
+        notes: "Long-time customer, cash crunch since spring. Prefers weekly instalments.",
+        invoices: [
+          { id: "INV-0981", date: "2026-07-02", amount: 64000, paid: 0 },
+          { id: "INV-1015", date: "2026-08-11", amount: 71000, paid: 0 },
+          { id: "INV-1063", date: "2026-09-20", amount: 50000, paid: 0 },
+        ],
+      },
+      {
+        id: "jain",
+        shop: "Jain Kirana",
+        owner: "Jain",
+        area: "Civil Lines",
+        tier: "standard",
+        phone: "+919800000002",
+        phoneVerified: true,
+        whatsappOptIn: true,
+        invoices: [
+          { id: "INV-1102", date: "2026-10-28", amount: 28500, paid: 0 },
+          { id: "INV-1131", date: "2026-11-15", amount: 14000, paid: 0 },
+        ],
+      },
+      {
+        id: "sharma",
+        shop: "Sharma Provision",
+        owner: "Sharma",
+        area: "Sarabha Nagar",
+        tier: "loyal_slow",
+        phone: "+919800000003",
+        phoneVerified: true,
+        whatsappOptIn: true,
+        notes: "Always pays, just late. Be gentle.",
+        invoices: [{ id: "INV-1120", date: "2026-11-05", amount: 18000, paid: 0 }],
+      },
+      {
+        id: "malhotra",
+        shop: "Malhotra Traders",
+        owner: "Malhotra",
+        area: "Ghumar Mandi",
+        tier: "family",
+        phone: "+919800000004",
+        phoneVerified: true,
+        whatsappOptIn: true,
+        notes: "Gurpreet's cousin. Money talk only in person.",
+        invoices: [
+          { id: "INV-1001", date: "2026-08-01", amount: 35000, paid: 0 },
+          { id: "INV-1077", date: "2026-09-29", amount: 25000, paid: 0 },
+        ],
+      },
+      {
+        id: "new_bharat",
+        shop: "New Bharat Stores",
+        owner: "Bharat",
+        area: "Dugri",
+        tier: "standard",
+        phone: null,
+        phoneVerified: false,
+        whatsappOptIn: false,
+        ownerChanged: true,
+        notes: "Old owner retired; son runs it now. Number not verified yet.",
+        invoices: [{ id: "INV-0990", date: "2026-07-10", amount: 52000, paid: 0 }],
+      },
+      {
+        id: "gupta",
+        shop: "Gupta Medical & General",
+        owner: "Gupta",
+        area: "BRS Nagar",
+        tier: "hold",
+        phone: "+919800000006",
+        phoneVerified: true,
+        whatsappOptIn: true,
+        notes: "Disputes INV-1088 (damaged stock). On hold until resolved.",
+        invoices: [{ id: "INV-1088", date: "2026-10-03", amount: 22000, paid: 0 }],
+      },
+    ],
+    promises: [
+      {
+        id: "pr-1",
+        retailerId: "jain",
+        amount: 28500,
+        dueDate: "2026-12-05",
+        source: "bittu",
+        status: "open",
+        createdAt: "2026-11-28T10:00:00.000Z",
+      },
+    ],
+    payments: [],
+    disputes: [
+      {
+        id: "dp-1",
+        retailerId: "gupta",
+        invoiceId: "INV-1088",
+        reason: "Damaged stock in delivery",
+        status: "open",
+        createdAt: "2026-10-10T10:00:00.000Z",
+        by: "gurpreet",
+      },
+    ],
+    outbox: [],
+    pending: [],
+    inbound: [],
+  };
+}

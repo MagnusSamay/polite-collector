@@ -1,0 +1,37 @@
+{
+  "name": "polite-collector",
+  "version": "0.0.0",
+  "type": "module",
+  "imports": {
+    "#*": "./agent/*",
+    "#evals/*": "./evals/*"
+  },
+  "scripts": {
+    "build": "eve build",
+    "deploy": "eve deploy",
+    "dev": "eve dev",
+    "eval": "eve eval",
+    "start": "eve start",
+    "typecheck": "tsc",
+    "dev:offline": "WHATSAPP_MODE=off POLITE_SCRIPTED_MODEL=1 eve dev",
+    "telegram:setup": "node scripts/telegram-setup-env.ts",
+    "telegram:whoami": "node --env-file-if-exists=.env.local scripts/telegram-whoami.ts",
+    "telegram:set-webhook": "node --env-file-if-exists=.env.local scripts/telegram-set-webhook.ts",
+    "test:telegram": "node test/telegram-channel.test.ts",
+    "reset": "rm -f .data/ledger.json"
+  },
+  "dependencies": {
+    "@vercel/connect": "2.9.2",
+    "ai": "^7.0.172",
+    "eve": "^1.11.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.x",
+    "just-bash": "^3.6.4",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
