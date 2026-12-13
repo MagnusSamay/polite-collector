@@ -3,20 +3,8 @@ import { defaultTelegramAuth, telegramChannel } from "eve/channels/telegram";
 import { qPublic, resetTenant } from "../lib/db";
 import { env } from "../lib/env";
 import { roleForTelegramChat } from "../lib/roles";
+import { JUDGE_MARKER, menuKeyboard, welcome } from "../lib/judge-menu";
 import { judgeSchema } from "../lib/tenant";
-
-const WELCOME = (cap: number) => `Namaste! You're trying The Polite Collector as Gurpreet, a distributor in Ludhiana.
-
-This chat has its own copy of a fictional six-shop ledger. Nothing you do reaches a real shop: WhatsApp messages are saved as previews only.
-
-Try:
-• Is hafte kis pe focus karun?
-• Arora ka draft dikhao
-• Arora ko reminder bhejo (then tap Approve)
-• Send Malhotra a strict notice
-• Jain bhej diya 25000
-
-/reset gives you a fresh ledger. Limit: ${cap} messages a day.`;
 
 // Gurpreet's control room. Only chats listed in ALLOWED_TELEGRAM_CHAT_IDS
 // reach the real ledger. With JUDGE_MODE=1, any other private chat is a judge
@@ -58,17 +46,21 @@ export default telegramChannel({
         return null;
       }
       const cmd = (message.text ?? "").trim().split(/[\s@]/)[0]?.toLowerCase();
-      if (cmd === "/start" || cmd === "/help") {
-        await ctx.telegram.post(WELCOME(cap));
+      if (cmd === "/start" || cmd === "/help" || cmd === "/menu") {
+        await ctx.telegram.post({ text: welcome(cap), reply_markup: menuKeyboard() });
         return null;
       }
       if (cmd === "/reset") {
         await resetTenant(judgeSchema(chatId));
-        await ctx.telegram.post("Fresh ledger ready: six shops, ₹3,79,500 overdue. Try: Is hafte kis pe focus karun?");
+        await ctx.telegram.post({ text: "Fresh ledger ready: six shops, ₹3,79,500 overdue. Send 1 to start the tour.", reply_markup: menuKeyboard() });
         return null;
       }
     }
     await ctx.telegram.startTyping();
-    return { auth: { ...auth, attributes: { ...auth.attributes, role } } };
+    return {
+      auth: { ...auth, attributes: { ...auth.attributes, role } },
+      // Judges can send a tour step's number; the marker lets the scripted model expand it.
+      ...(role === "judge" ? { context: [JUDGE_MARKER] } : {}),
+    };
   },
 });

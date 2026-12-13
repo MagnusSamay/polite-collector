@@ -134,3 +134,22 @@ describe("judge ledger isolation", () => {
     process.env.JUDGE_MODE = "1";
   });
 });
+
+describe("judge tour menu", async () => {
+  const { menuPick, nextHint, JUDGE_MENU } = await import("../../agent/lib/judge-menu");
+  test("a bare number or a tapped button picks a step", () => {
+    assert.deepEqual(menuPick("3"), { step: 3, line: "Arora ko reminder bhejo" });
+    assert.deepEqual(menuPick(" 5. Jain bhej diya 25000 "), { step: 5, line: "Jain bhej diya 25000" });
+  });
+  test("anything else is left alone", () => {
+    assert.equal(menuPick("0"), null);
+    assert.equal(menuPick(String(JUDGE_MENU.length + 1)), null);
+    assert.equal(menuPick("5. Jain bhej diya 99999"), null, "edited button text is a real message");
+    assert.equal(menuPick("25000"), null);
+    assert.equal(menuPick("Arora ko reminder bhejo"), null);
+  });
+  test("hints point to the next step, and the last one ends the tour", () => {
+    assert.match(nextHint(1), /^Next: send 2 /);
+    assert.match(nextHint(JUDGE_MENU.length), /That's the tour/);
+  });
+});

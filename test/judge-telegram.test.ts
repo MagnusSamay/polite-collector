@@ -17,7 +17,7 @@ const SECRET = "test-webhook-secret";
 const FAKE_PORT = 4998;
 const EVE_PORT = 2102;
 const BASE = `http://127.0.0.1:${EVE_PORT}`;
-const CAP = 6;
+const CAP = 9;
 
 type Call = { method: string; body: any; id?: number };
 const calls: Call[] = [];
@@ -140,17 +140,26 @@ async function main() {
   let mark = calls.length;
   await post(msg(JUDGE, "/start"));
   let reply = await waitFor("welcome", () => to(JUDGE, mark)[0]);
-  check("Judge sends /start → welcome with try-prompts", /own copy/.test(reply.body.text) && /\/reset/.test(reply.body.text), reply.body.text);
+  const keys = (reply.body.reply_markup?.keyboard ?? []).flat().map((k: any) => k.text);
+  check(
+    "Judge sends /start → tour with 7 numbered buttons",
+    /own copy/.test(reply.body.text) && /\/reset/.test(reply.body.text) && keys.length === 7 && keys[0] === "1. Is hafte kis pe focus karun?",
+    `${reply.body.text}\nbuttons: ${keys.join(" | ")}`,
+  );
 
   // 2. Focus list from the judge's own ledger
   mark = calls.length;
-  await post(msg(JUDGE, "Is hafte kis pe focus karun?"));
+  await post(msg(JUDGE, "1"));
   reply = await waitFor("judge focus", () => to(JUDGE, mark).find((c) => /focus/i.test(c.body.text)));
-  check("Judge asks for the focus list → gets the demo ledger's list", /Arora General Store/.test(reply.body.text), reply.body.text.slice(0, 200));
+  check(
+    "Judge sends 1 → focus list, then a hint for step 2",
+    /Arora General Store/.test(reply.body.text) && /Next: send 2/.test(reply.body.text),
+    reply.body.text.slice(-160),
+  );
 
   // 3. Judge sends Arora a reminder, taps Approve → simulated in their ledger
   mark = calls.length;
-  await post(msg(JUDGE, "Arora ko reminder bhejo"));
+  await post(msg(JUDGE, "3. Arora ko reminder bhejo")); // a tapped button
   const card = await waitFor("judge card", () => to(JUDGE, mark).find((c) => c.body.reply_markup?.inline_keyboard?.length));
   check("Judge gets an Approve card with the ledger amount", /1,85,000/.test(card.body.text), card.body.text);
   mark = calls.length;
@@ -158,11 +167,21 @@ async function main() {
   reply = await waitFor("judge send result", () => to(JUDGE, mark).find((c) => /outbox|not done/i.test(c.body.text)));
   check("Judge taps Approve → simulated, nothing sent", /simulated/.test(reply.body.text), reply.body.text);
 
+  mark = calls.length;
+  await post(msg(JUDGE, "4"));
+  reply = await waitFor("judge malhotra", () => to(JUDGE, mark).find((c) => /family/i.test(c.body.text)));
+  check("Judge sends 4 → strict notice refused, hint for step 5", /in person/i.test(reply.body.text) && /Next: send 5/.test(reply.body.text), reply.body.text);
+
   // 4. Gurpreet's real ledger still works and is separate
   mark = calls.length;
   await post(msg(GURPREET, "Is hafte kis pe focus karun?"));
   reply = await waitFor("gurpreet focus", () => to(GURPREET, mark).find((c) => /focus/i.test(c.body.text)));
-  check("Gurpreet still gets his own focus list", /Arora General Store/.test(reply.body.text));
+  check("Gurpreet still gets his own focus list", /Arora General Store/.test(reply.body.text) && !/Next: send/.test(reply.body.text));
+
+  mark = calls.length;
+  await post(msg(GURPREET, "5"));
+  reply = await waitFor("gurpreet bare number", () => to(GURPREET, mark)[0]);
+  check("Gurpreet sends a bare 5 → not treated as a menu pick (no claim on the real ledger)", !/Claim/i.test(reply.body.text), reply.body.text);
 
   // 5. Second judge: /reset works, and their ledger is separate
   mark = calls.length;
@@ -170,8 +189,8 @@ async function main() {
   reply = await waitFor("reset", () => to(JUDGE2, mark)[0]);
   check("Second judge sends /reset → fresh ledger", /Fresh ledger/.test(reply.body.text), reply.body.text);
 
-  // 6. Cap: the judge has used 3 messages; send until past the cap
-  for (let i = 0; i < CAP - 3; i++) {
+  // 6. Cap: the judge has used 4 messages; send until past the cap
+  for (let i = 0; i < CAP - 4; i++) {
     mark = calls.length;
     await post(msg(JUDGE, "/help"));
     await waitFor("help", () => to(JUDGE, mark)[0]);
@@ -198,6 +217,8 @@ async function afterStop() {
   );
   const j2 = await db.query<any>(`SELECT count(*)::int AS n FROM judge_${JUDGE2}.outbox`);
   check("Second judge's outbox is empty", j2.rows[0].n === 0);
+  const claims = await db.query<any>(`SELECT count(*)::int AS n FROM public.payment_claims`);
+  check("Real ledger has no claims", claims.rows[0].n === 0, JSON.stringify(claims.rows));
   await db.close();
 }
 
