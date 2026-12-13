@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Polite Collector</title>
-<meta name="claude:search" content="An interactive project report for an eve agent that helps a small distributor collect overdue payments politely. Visitors replay Telegram chats with working Approve and Deny cards, flip between a naive bot and the agent shop by shop, and test the send guard. It looks like a painted wholesale-market shop board: deep green with mustard signboard lettering, cream panels and a phone-style chat mock-up.">
+<meta name="claude:search" content="An interactive project report for an eve agent that helps a small distributor collect overdue payments politely. It links to the live agent, source, report and zip. Visitors replay Telegram chats with working Approve and Deny cards, flip between a naive bot and the agent shop by shop, and test the send guard. It looks like a painted wholesale-market shop board: deep green with mustard signboard lettering, cream panels and a phone-style chat mock-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
@@ -187,6 +187,12 @@ ul.calls li b{display:block;font-family:var(--disp);font-weight:700;text-transfo
 footer{background:var(--mustard);color:var(--ink)}
 footer a{color:var(--ink);font-weight:700}
 footer b{font-family:var(--disp);text-transform:uppercase;font-size:26px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.links a{display:flex;flex-direction:column;gap:4px;border:2px solid var(--mustard);padding:16px 18px;text-decoration:none;color:var(--cream);min-height:44px}
+.links a:hover{background:var(--mustard);color:var(--ink)}
+.links a:hover span{color:var(--ink)}
+.links b{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:24px;line-height:1;color:inherit}
+.links span{font-size:15px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -194,11 +200,11 @@ footer b{font-family:var(--disp);text-transform:uppercase;font-size:26px}
 
 <div class="strip band"><div class="wrap">
   <span><b>Team BizEase</b> · Naitik Raj, Shivanshu Singh · NIT Patna, CSE</span>
-  <span>EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026 · <a href="https://github.com/naitik-raj17/polite-collector">Source on GitHub</a></span>
+  <span>EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026 · <a href="https://github.com/naitik-raj17/polite-collector">Source on GitHub</a> · <a href="https://polite-collector.vercel.app/eve/v1/health">Live agent</a></span>
 </div></div>
 
 <nav class="scroll band" style="padding-block:4px" aria-label="Sections">
-  <a href="#demo">Demo chat</a><a href="#shops">Shops</a><a href="#guard">Try the guard</a><a href="#questions">Six questions</a><a href="#how">How it works</a><a href="#evals">Evals</a><a href="#ledger">Ledger</a><a href="#run">Run it</a><a href="#limits">Limits</a>
+  <a href="#demo">Demo chat</a><a href="#links">Links</a><a href="#shops">Shops</a><a href="#guard">Try the guard</a><a href="#questions">Six questions</a><a href="#how">How it works</a><a href="#evals">Evals</a><a href="#ledger">Ledger</a><a href="#run">Run it</a><a href="#limits">Limits</a>
 </nav>
 
 <header class="band" id="demo"><div class="wrap hero">
@@ -227,6 +233,18 @@ footer b{font-family:var(--disp);text-transform:uppercase;font-size:26px}
     <p class="small mute" style="text-align:center;margin:10px auto 0">Copied from a real run with the offline scripted model, WhatsApp off. Tap the cards.</p>
   </div>
 </div></header>
+
+<section class="band zone" id="links"><div class="wrap">
+  <h2>Everything in one place</h2>
+  <div class="links">
+    <a href="https://polite-collector.vercel.app/eve/v1/health"><b>Live agent on Vercel</b><span>polite-collector.vercel.app · health check returns ok when it's up. The agent runs here; Gurpreet uses it through Telegram.</span></a>
+    <a href="https://github.com/naitik-raj17/polite-collector"><b>Source code</b><span>github.com/naitik-raj17/polite-collector</span></a>
+    <a href="https://github.com/naitik-raj17/polite-collector/raw/main/submission/PoliteCollector_Report.pdf"><b>Report (PDF)</b><span>The full write-up, 8 pages</span></a>
+    <a href="https://github.com/naitik-raj17/polite-collector/raw/main/submission/PoliteCollector_Pitch.pdf"><b>Pitch deck (PDF)</b><span>The slides</span></a>
+    <a href="https://github.com/naitik-raj17/polite-collector/raw/main/submission/polite-collector.zip"><b>Project zip</b><span>Without node_modules, .eve, .output or .env.local</span></a>
+    <a href="https://github.com/naitik-raj17/polite-collector#readme"><b>README</b><span>How to run, env var names, example chats</span></a>
+  </div>
+</div></section>
 
 <section class="band zone" id="shops"><div class="wrap">
   <h2>A naive bot insults five of six shops. Ours insults none.</h2>
