@@ -11,7 +11,7 @@ These are real gaps found on 13 Dec 2026. Tick them off in order.
 
 - [x] **README section 9** now answers the six questions.
 - [x] **The zip** was rebuilt from the committed tree on 13 Dec 2026. Rebuild again after any later commit.
-- [ ] **Docs links point at `main`, but `docs/SETUP.md` exists only on `feat/demo-ui-upi-pay-links`.** The SETUP link in the README and report 404s until the branch is merged. Merge the PR into `main`, or change the links to the branch.
+- [x] **Docs links** to `docs/SETUP.md` and `docs/CHECKLISTS.md` on `main` work (checked 13 Dec 2026).
 - [ ] **Placeholders in `report.md`:** `VIDEO_LINK_HERE` and `DRIVE_LINK_HERE`. Fill them after uploading, then rebuild the PDF.
 - [ ] Add the project page URL to the report and the form.
 
