@@ -4,6 +4,8 @@
 
 Gurpreet Distributors (FMCG, Ludhiana) has money stuck with kirana shops. Gurpreet hates chasing, and his salesman Bittu won't push. The Polite Collector runs in Gurpreet's Telegram, tells him who to focus on, drafts polite reminders, and sends nothing to a retailer until he taps **Approve**.
 
+**Try it live:** [t.me/polite_collector_bot](https://t.me/polite_collector_bot?start=judge) (your own demo ledger, WhatsApp off) · **Project page:** [naitik-raj17.github.io/polite-collector](https://naitik-raj17.github.io/polite-collector/) · **Demo video:** _link coming_
+
 ## 1. What it does
 
 - **Monday focus list.** Every Monday at 09:00 IST, Gurpreet gets one ranked list: who to remind, who Bittu visits, who to leave alone, and why.
@@ -130,7 +132,7 @@ Run on 2026-12-13 with `npm run eval` (offline scripted model). The single run i
 | `approvals/stale-approval-rejected` | Approving after the ledger changed | pass | 3/3 |
 | **Total** | | **8/8 (36 gates)** | **24/24 (106 gates)** |
 
-Plus 27 unit tests (approval binding, claims, outbox concurrency, signatures, UPI links) and end-to-end Telegram and WhatsApp tests against fake APIs. All pass.
+Plus 40 unit tests (approval binding, claims, outbox concurrency, signatures, UPI links, judge-ledger isolation, the tour menu) and end-to-end Telegram, judge-mode and WhatsApp tests against fake APIs. All pass.
 
 ## 9. Answers to the "Questions to think about"
 
@@ -150,4 +152,4 @@ Our demo shops stand in for the brief's: Sharma Provision is our Sethi (loyal bu
 - **WhatsApp is tested against fakes, plus sandbox mode.** Production needs a verified Meta business, approved templates and recorded opt-in for each retailer.
 - **The evals and demo use the scripted model.** They prove the code-side guarantees (amounts, tiers, approvals). The real LLM's wording still needs a tone review on live chats.
 - **6 demo shops, not the full 40.** Importing the real ledger (Tally or Sheets) is the next step.
-- **Not built yet:** Razorpay or bank-feed matching (payments are confirmed by hand), a Google Sheets connection, a tone-checker subagent, and multi-distributor support (`tenantId`).
+- **Not built yet:** Razorpay or bank-feed matching (payments are confirmed by hand), a Google Sheets connection, a tone-checker subagent, and multi-distributor sign-up (judge mode already gives each Telegram chat its own ledger schema; real distributors would also need their own WhatsApp number).
