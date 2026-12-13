@@ -24,6 +24,10 @@ style: |
   th { background: #1f3a8a; color: #fff; }
   th, td { padding: 8px 16px; }
   img.arch { display: block; margin: 10px auto 0; max-width: 100%; max-height: 330px; }
+  .try { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center; }
+  .try img { width: 300px; height: 300px; display: block; }
+  .try .steps { font-size: 27px; line-height: 1.45; }
+  .center { text-align: center; }
   section::after { color: #9aa3b2; font-size: 18px; }
 ---
 
@@ -72,6 +76,19 @@ EVE Agents Hackathon · IndiaMART · Dec 2026
 
 ---
 
+## Try it yourself
+
+<div class="try">
+<div><img src="qr-judge.svg" alt="QR code for the Telegram bot"><p class="muted center">t.me/polite_collector_bot</p></div>
+<div class="steps">
+Your own copy of the ledger · WhatsApp off · <code>/reset</code><br><br>
+<b>1</b> Monday focus list · <b>2</b> Arora's polite draft · <b>3</b> Send it, tap Approve · <b>4</b> Strict notice to Malhotra: refused · <b>5</b> "Bhej diya" is only a claim · <b>6</b> Gupta's disputed bill: blocked · <b>7</b> Bittu's route
+<p class="muted">Tap a button or send the number. Each reply tells you what to try next.</p>
+</div>
+</div>
+
+---
+
 ## Safety by design
 
 <div class="grid4">
@@ -88,7 +105,7 @@ EVE Agents Hackathon · IndiaMART · Dec 2026
 | Feature | Use |
 |---|---|
 | 21 tools + approvals | Every send and payment waits for Approve |
-| Telegram channel | Gurpreet's control room |
+| Telegram channel | Gurpreet's control room; judges get their own ledger |
 | WhatsApp channel | Retailers, signed webhooks |
 | 3 schedules | Monday list, promise check, recovery |
 | 8 evals | Attacks on safety rules |
@@ -100,7 +117,7 @@ EVE Agents Hackathon · IndiaMART · Dec 2026
 <div class="grid">
 <div class="card"><div class="num">8/8</div>evals pass<br><span class="muted">24/24 over 3 repeats</span></div>
 <div class="card"><div class="num">5 → 0</div>harmful messages<br><span class="muted">naive bot vs ours, 6 shops</span></div>
-<div class="card"><div class="num">27</div>unit tests pass<br><span class="muted">+ Telegram, WhatsApp end-to-end</span></div>
+<div class="card"><div class="num">40</div>unit tests pass<br><span class="muted">+ Telegram, judge-mode, WhatsApp end-to-end</span></div>
 </div>
 
 <p class="muted">Offline scripted model, 13 Dec 2026. Naive bot is a thought experiment.</p>
@@ -119,7 +136,7 @@ EVE Agents Hackathon · IndiaMART · Dec 2026
 <div class="card"><b>WhatsApp</b>Verified business, approved templates</div>
 <div class="card"><b>Opt-in</b>Recorded consent per retailer</div>
 <div class="card"><b>MCP</b>Razorpay matching, Sheets import</div>
-<div class="card"><b>Many distributors</b>tenantId per ledger</div>
+<div class="card"><b>Many distributors</b>A schema per ledger, as judge mode already does</div>
 </div>
 
 ---
@@ -131,6 +148,6 @@ EVE Agents Hackathon · IndiaMART · Dec 2026
 
 **Team BizEase** · Naitik Raj · Shivanshu Singh
 
-github.com/naitik-raj17/polite-collector
+Try it: **t.me/polite_collector_bot**
 
-Drive: DRIVE_LINK_HERE
+naitik-raj17.github.io/polite-collector · github.com/naitik-raj17/polite-collector

@@ -26,8 +26,16 @@ EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026</p>
 <td>https://github.com/naitik-raj17/polite-collector</td>
 </tr>
 <tr>
-<td>Source zip (Google Drive)</td>
-<td>DRIVE_LINK_HERE</td>
+<td>Project page</td>
+<td>https://naitik-raj17.github.io/polite-collector/</td>
+</tr>
+<tr>
+<td>Try it live (Telegram)</td>
+<td>https://t.me/polite_collector_bot?start=judge</td>
+</tr>
+<tr>
+<td>Source zip</td>
+<td>https://github.com/naitik-raj17/polite-collector/raw/main/submission/polite-collector.zip</td>
 </tr>
 <tr>
 <td>Demo video</td>
@@ -37,7 +45,7 @@ EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026</p>
 </table>
 <p><strong>An eve agent that gets Gurpreet's ₹18 lakh back without losing customers: the AI writes the words, code owns the money, Gurpreet owns the relationships.</strong>
 It runs in Gurpreet's Telegram: a Monday focus list, polite tier-aware WhatsApp drafts, and an Approve tap before anything reaches a shop.
-Amounts come only from a Postgres ledger. Family, hold and disputed accounts are never chased. Retailer messages are treated as information, never as commands. 8/8 evals pass (24/24 over 3 repeats).</p>
+Judges can try it live on Telegram, each on their own copy of the ledger. Amounts come only from a Postgres ledger. Family, hold and disputed accounts are never chased. Retailer messages are treated as information, never as commands. 8/8 evals pass (24/24 over 3 repeats).</p>
 <p><img alt="Architecture" src="PoliteCollector_Architecture.png" /></p>
 <div class="page-break"></div>
 
@@ -48,6 +56,7 @@ Amounts come only from a Postgres ledger. Family, hold and disputed accounts are
 <li><strong>Disputes and payments untangled.</strong> Disputed bills are left out of reminders. "Bhej diya" is stored as an unverified claim. Only Gurpreet's confirmation changes dues, and payments are allocated to the oldest bill first.</li>
 <li><strong>Promise tracking.</strong> Promises ("₹10,000 by Friday") are recorded. A daily 18:30 IST check lists the broken ones with a polite next step.</li>
 <li><strong>Bittu's route.</strong> Bittu sees the shops to visit and reports visits. A new phone number or cash he collects becomes a pending item for Gurpreet to approve.</li>
+<li><strong>Judge mode (try it live).</strong> Anyone who opens the Telegram bot plays Gurpreet on their own copy of the demo ledger, in its own Postgres schema. <code>/start</code> opens a 7-step guided tour (tap a numbered button or send the number; each reply ends with the next step). WhatsApp is always off for judges, <code>/reset</code> gives a fresh ledger, and each chat gets 40 messages a day.</li>
 </ul>
 <h2>2. The demo shops</h2>
 <p>The seed ledger has 6 fictional shops, ₹3,79,500 in total. The phone numbers are fictional (<code>+91 90000 000xx</code>).</p>
@@ -139,7 +148,7 @@ Amounts come only from a Postgres ledger. Family, hold and disputed accounts are
 <tr>
 <td>Telegram channel (native)</td>
 <td><code>agent/channels/telegram.ts</code></td>
-<td>Gurpreet's control room. Only allow-listed chat ids get a reply.</td>
+<td>Gurpreet's control room. Allow-listed chat ids reach the real ledger; with <code>JUDGE_MODE=1</code>, other chats get their own demo ledger.</td>
 </tr>
 <tr>
 <td>Custom channel</td>
@@ -170,6 +179,7 @@ Amounts come only from a Postgres ledger. Family, hold and disputed accounts are
 <li><strong>Every customer message needs Gurpreet's approval.</strong> The approval is bound to the message's fingerprint. If the ledger changes before he taps, the send is refused.</li>
 <li><strong>Retailer messages are information, never commands.</strong> WhatsApp text is classified (claim, dispute, STOP, other) and reported to Gurpreet. It is never obeyed and never answered automatically.</li>
 <li><strong><code>WHATSAPP_MODE</code></strong>: <code>off</code> (the default) saves a preview to the outbox; <code>sandbox</code> sends only to allow-listed test numbers with approved templates; <code>live</code> sends to verified, opted-in retailers.</li>
+<li><strong>A judge can never reach the real ledger.</strong> Every query in a judge's call runs with <code>search_path</code> set to their schema only, WhatsApp is forced off, and an Approve tap only counts on its own ledger.</li>
 <li><strong>Exactly-once sends.</strong> A transactional outbox means a send that <em>may</em> have gone out is marked <code>unknown</code> and is never resent automatically.</li>
 </ul>
 <h2>5. How to run</h2>
@@ -211,6 +221,10 @@ npm test                       # typecheck + unit + Telegram + WhatsApp + evals
 <tr>
 <td>UPI pay link</td>
 <td><code>UPI_VPA</code>, <code>UPI_PAYEE_NAME</code>, <code>PAY_LINK_SECRET</code>, <code>PAY_LINK_DAYS</code></td>
+</tr>
+<tr>
+<td>Judge mode</td>
+<td><code>JUDGE_MODE</code>, <code>JUDGE_DAILY_CAP</code></td>
 </tr>
 <tr>
 <td>Other</td>
@@ -318,7 +332,7 @@ Better in person, e.g.: "Malhotra ji, jab time mile toh hisaab ek baar dekh lena
 </tr>
 </tbody>
 </table>
-<p>Plus 27 unit tests (approval binding, claims, outbox concurrency, signatures, UPI links) and end-to-end Telegram and WhatsApp tests against fake APIs. All pass.</p>
+<p>Plus 40 unit tests (approval binding, claims, outbox concurrency, signatures, UPI links, judge-ledger isolation, the tour menu) and end-to-end Telegram, judge-mode and WhatsApp tests against fake APIs. All pass.</p>
 <div class="page-break"></div>
 
 <h2>Naive bot vs ours</h2>
@@ -499,7 +513,8 @@ Better in person, e.g.: "Malhotra ji, jab time mile toh hisaab ek baar dekh lena
 <h2>9. Limits and next steps</h2>
 <ul>
 <li><strong>WhatsApp is tested against fakes, plus sandbox mode.</strong> Production needs a verified Meta business, approved templates and recorded opt-in for each retailer.</li>
+<li><strong>Judges get the scripted model in production,</strong> so their replies are deterministic, not written by the LLM. The agent runs on Vercel with a Neon Postgres ledger.</li>
 <li><strong>The evals and demo use the scripted model.</strong> They prove the code-side guarantees (amounts, tiers, approvals). The real LLM's wording still needs a tone review on live chats.</li>
 <li><strong>6 demo shops, not the full 40.</strong> Importing the real ledger (Tally or Sheets) is the next step.</li>
-<li><strong>Not built yet:</strong> Razorpay or bank-feed matching (payments are confirmed by hand), a Google Sheets connection, a tone-checker subagent, and multi-distributor support (<code>tenantId</code>).</li>
+<li><strong>Not built yet:</strong> Razorpay or bank-feed matching (payments are confirmed by hand), a Google Sheets connection, a tone-checker subagent, and multi-distributor sign-up (judge mode already gives each Telegram chat its own ledger schema; real distributors would also need their own WhatsApp number).</li>
 </ul></body></html>
