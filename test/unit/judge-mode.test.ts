@@ -153,3 +153,19 @@ describe("judge tour menu", async () => {
     assert.match(nextHint(JUDGE_MENU.length), /That's the tour/);
   });
 });
+
+describe("hook messages retry", async () => {
+  const { postWithRetry } = await import("../../agent/lib/judge-menu");
+  test("a dropped connection is retried, then the message goes through", async () => {
+    let calls = 0;
+    await postWithRetry(async () => {
+      if (++calls === 1) throw new TypeError("fetch failed: read ECONNRESET");
+    }, "hi", [1, 1]);
+    assert.equal(calls, 2);
+  });
+  test("it gives up after the retries and reports the error", async () => {
+    let calls = 0;
+    await assert.rejects(postWithRetry(async () => { calls++; throw new Error("down"); }, "hi", [1, 1]), /down/);
+    assert.equal(calls, 3);
+  });
+});
