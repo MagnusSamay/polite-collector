@@ -20,9 +20,9 @@ const PHONE_ID = "PHONEID123";
 const FAKE_PORT = 4998;
 const EVE_PORT = 2102;
 const BASE = `http://127.0.0.1:${EVE_PORT}`;
-const SHARMA_WA = "919800000003";
-const ARORA_WA = "919800000001";
-const JAIN_WA = "919800000002";
+const SHARMA_WA = "919000000003";
+const ARORA_WA = "919000000001";
+const JAIN_WA = "919000000002";
 
 // ---------------------------------------------------------------- fake APIs
 type Call = { method: string; path: string; headers: IncomingMessage["headers"]; body: any };
@@ -178,7 +178,7 @@ async function main() {
       WHATSAPP_VERIFY_TOKEN: VERIFY_TOKEN,
       WHATSAPP_PHONE_NUMBER_ID: PHONE_ID,
       WHATSAPP_API_BASE_URL: `http://127.0.0.1:${FAKE_PORT}/graph`,
-      WHATSAPP_ALLOWED_RECIPIENTS: "+919800000003,+919800000001",
+      WHATSAPP_ALLOWED_RECIPIENTS: "+919000000003,+919000000001",
       // payment_plan_offer (Arora's template) deliberately NOT approved.
       WHATSAPP_APPROVED_TEMPLATES: "payment_reminder_gentle:hi,payment_reminder_gentle_v2:hi,payment_reminder_due:hi,payment_received_thanks:hi",
       UPI_VPA: "gurpreetdist@okhdfc",

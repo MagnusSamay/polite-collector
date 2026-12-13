@@ -151,6 +151,10 @@ export default defineChannel({
             for (const s of value.statuses ?? []) {
               if (typeof s?.id !== "string" || typeof s?.status !== "string") continue;
               if (!(await firstTime(`status:${s.id}:${s.status}`))) continue;
+              if (s.status === "failed") {
+                const e = s.errors?.[0];
+                console.warn(`[whatsapp] status failed id=${s.id} code=${e?.code} "${e?.title ?? ""}" ${e?.error_data?.details ?? ""}`);
+              }
               await applyStatus(s.id, s.status, s.errors?.[0]);
             }
             for (const m of (value.messages ?? []) as WaMessage[]) {

@@ -1,0 +1,71 @@
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 70, "htmlLabels": true, "wrappingWidth": 260}, "themeVariables": {"fontFamily": "Arial, Helvetica, sans-serif", "fontSize": "16px", "primaryColor": "#eef4ff", "primaryBorderColor": "#3b6fd8", "lineColor": "#555"}}}%%
+flowchart LR
+  G(["👤 Gurpreet<br/>(owner)"])
+  B(["👤 Bittu<br/>(salesman)"])
+  R(["🏪 Retailer"])
+
+  TG["Telegram channel<br/>allow-listed chat ids only"]
+
+  subgraph AGENT["eve agent"]
+    direction TB
+    INS["Instructions<br/>7 rules, Hinglish voice"]
+    POL["Approval policy<br/>role gate on every tool call"]
+    TOOLS["21 tools<br/>read · notes · owner-only"]
+    APPR["Approval cards<br/>bound to amount + recipient + text"]
+    SCH["Schedules<br/>Mon 09:00 focus · daily 18:30 promises<br/>every 10 min outbox recovery"]
+  end
+
+  subgraph LIB["Code owns the money: agent/lib"]
+    direction TB
+    MONEY["money · claims<br/>oldest bill first"]
+    GUARD["guard<br/>tier · dispute · consent · 24h · phone"]
+    RENDER["render · templates<br/>amounts from ledger only"]
+    OUTBOX["outbox<br/>exactly-once, unknown never resent"]
+  end
+
+  DB[("Postgres ledger<br/>PGlite offline · pg in prod<br/>bills · payments · claims · audit")]
+
+  MODE{"WHATSAPP_MODE"}
+  OFF["off: simulated outbox row<br/>(nothing sent)"]
+  WA["WhatsApp Cloud API<br/>approved templates only"]
+  PAY["UPI pay page<br/>amount + bill no. + QR"]
+  HOOK["WhatsApp webhook channel<br/>signature check · de-dup"]
+
+  G <--> TG
+  B <--> TG
+  TG <--> AGENT
+  SCH -. "Monday list, broken promises" .-> TG
+
+  TOOLS --> LIB
+  LIB <--> DB
+
+  TOOLS -- "send_reminder" --> GUARD
+  GUARD -- "allowed" --> APPR
+  APPR -- "Gurpreet taps Approve" --> OUTBOX
+  OUTBOX --> MODE
+  MODE --> OFF
+  MODE -- "sandbox / live" --> WA
+  WA --> R
+  R -. "taps Pay now" .-> PAY
+
+  R -- "reply: claim / dispute / STOP" --> HOOK
+  HOOK -. "information, not commands" .-> TG
+
+  subgraph FUT["Future (not built)"]
+    direction TB
+    RZP["Razorpay MCP<br/>auto-match payments"]
+    SHEETS["Google Sheets MCP<br/>import full ledger"]
+  end
+  FUT -.-> DB
+
+  classDef person fill:#fff7e6,stroke:#d48806,color:#222
+  classDef core fill:#eef4ff,stroke:#3b6fd8,color:#111
+  classDef safe fill:#eafaf0,stroke:#2f9e5b,color:#111
+  classDef ext fill:#f6f6f6,stroke:#888,color:#222
+  classDef future fill:#ffffff,stroke:#999,stroke-dasharray: 6 4,color:#666
+  class G,B,R person
+  class INS,POL,TOOLS,APPR,SCH core
+  class MONEY,GUARD,RENDER,OUTBOX,DB safe
+  class TG,WA,PAY,HOOK,MODE,OFF ext
+  class RZP,SHEETS future
+  style FUT fill:#ffffff,stroke:#999,stroke-dasharray: 6 4

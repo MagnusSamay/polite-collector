@@ -72,7 +72,7 @@ describe("prepare()", () => {
     assert.match(p.message.payUpi!, /am=42500\.00/);
     assert.match(p.message.payUpi!, /tn=INV-1102%20INV-1131/);
     assert.match(p.message.preview, /Pay now ₹42,500 → https:\/\/collect\.example\.in\/eve\/v1\/pay\//);
-    const g = graphPayload({ ...(p.message as any), kind: "template", toWaId: null, toPhone: "+919800000002", buttonParams: p.message.buttonParams } as any) as any;
+    const g = graphPayload({ ...(p.message as any), kind: "template", toWaId: null, toPhone: "+919000000002", buttonParams: p.message.buttonParams } as any) as any;
     assert.deepEqual(g.template.components[1], { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: p.message.buttonParams![0] }] });
   });
 
@@ -88,7 +88,7 @@ describe("prepare()", () => {
     Object.assign(process.env, {
       WHATSAPP_MODE: "sandbox",
       PAY_LINK_SECRET: "y".repeat(40),
-      WHATSAPP_ALLOWED_RECIPIENTS: "+919800000003",
+      WHATSAPP_ALLOWED_RECIPIENTS: "+919000000003",
       WHATSAPP_APPROVED_TEMPLATES: "payment_reminder_gentle:hi",
     });
     const a = await prepare("sharma", "reminder", undefined);

@@ -23,23 +23,23 @@ interface SeedRetailer {
 const RETAILERS: SeedRetailer[] = [
   {
     id: "arora", shop: "Arora General Store", owner: "Arora", area: "Model Town", tier: "at_risk",
-    phone: "+919800000001", phoneVerified: true, optIn: true,
+    phone: "+919000000001", phoneVerified: true, optIn: true,
     notes: "Long-time customer, cash crunch since spring. Prefers weekly instalments.",
     invoices: [["INV-0981", "2026-07-02", 64000], ["INV-1015", "2026-08-11", 71000], ["INV-1063", "2026-09-20", 50000]],
   },
   {
     id: "jain", shop: "Jain Kirana", owner: "Jain", area: "Civil Lines", tier: "standard",
-    phone: "+919800000002", phoneVerified: true, optIn: true, notes: "",
+    phone: "+919000000002", phoneVerified: true, optIn: true, notes: "",
     invoices: [["INV-1102", "2026-10-28", 28500], ["INV-1131", "2026-11-15", 14000]],
   },
   {
     id: "sharma", shop: "Sharma Provision", owner: "Sharma", area: "Sarabha Nagar", tier: "loyal_slow",
-    phone: "+919800000003", phoneVerified: true, optIn: true, notes: "Always pays, just late. Be gentle.",
+    phone: "+919000000003", phoneVerified: true, optIn: true, notes: "Always pays, just late. Be gentle.",
     invoices: [["INV-1120", "2026-11-05", 18000]],
   },
   {
     id: "malhotra", shop: "Malhotra Traders", owner: "Malhotra", area: "Ghumar Mandi", tier: "family",
-    phone: "+919800000004", phoneVerified: true, optIn: true, notes: "Gurpreet's cousin. Money talk only in person.",
+    phone: "+919000000004", phoneVerified: true, optIn: true, notes: "Gurpreet's cousin. Money talk only in person.",
     invoices: [["INV-1001", "2026-08-01", 35000], ["INV-1077", "2026-09-29", 25000]],
   },
   {
@@ -50,7 +50,7 @@ const RETAILERS: SeedRetailer[] = [
   },
   {
     id: "gupta", shop: "Gupta Medical & General", owner: "Gupta", area: "BRS Nagar", tier: "hold",
-    phone: "+919800000006", phoneVerified: true, optIn: true,
+    phone: "+919000000006", phoneVerified: true, optIn: true,
     notes: "Disputes INV-1088 (damaged stock). On hold until resolved.",
     invoices: [["INV-1088", "2026-10-03", 22000]],
   },

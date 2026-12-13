@@ -104,7 +104,7 @@ export const DEMO_PAGE = String.raw`<!doctype html>
 var who = 'gurpreet', after = 0, items = [], busy = 0;
 var CHIPS = {
   gurpreet: ['Is hafte kis pe focus karun?', 'Arora ko reminder bhejo', 'Jain ka draft dikhao', 'Send Malhotra a strict notice', 'Gupta ko reminder bhejo', 'Sharma says paid 18000, claim note karo', 'pending kya hai', 'Arora paid 5000', 'outbox dikhao', 'promise check'],
-  bittu: ['aaj ka route', 'Jain ka hisaab', 'visit Jain: met owner, phone 98000 00099, whatsapp yes, promise 10000 by 2026-12-30, collected 5000', 'Arora ko reminder bhejo', 'Arora paid 5000']
+  bittu: ['aaj ka route', 'Jain ka hisaab', 'visit Jain: met owner, phone 90000 00099, whatsapp yes, promise 10000 by 2026-12-30, collected 5000', 'Arora ko reminder bhejo', 'Arora paid 5000']
 };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function setWho(w) {
