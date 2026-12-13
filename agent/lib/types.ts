@@ -62,6 +62,9 @@ export interface OutboxEntry {
   template: string | null;
   language: string | null;
   params: string[] | null;
+  buttonParams: string[] | null;
+  payToken: string | null;
+  payUpi: string | null;
   preview: string;
   amount: number | null;
   fingerprint: string;

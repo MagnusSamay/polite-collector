@@ -221,7 +221,7 @@ async function main() {
 
   // 6b. Part C: Bittu's visit report → notes/promise saved; phone, consent and money only pending
   mark = calls.length;
-  await postUpdate(messageUpdate(BITTU, "visit Jain: met owner, phone 98000 00099, whatsapp yes, promise 10000 by 2026-12-30, collected 5000"));
+  await postUpdate(messageUpdate(BITTU, "visit Jain: met owner, phone 90000 00099, whatsapp yes, promise 10000 by 2026-12-30, collected 5000"));
   reply = await waitFor("visit reply", () => messagesTo(BITTU, mark)[0]);
   check(
     "Bittu reports a visit → promise saved; phone, consent and cash claim wait for Gurpreet",
@@ -308,7 +308,7 @@ async function afterStop() {
   const phone = await db.query<any>(`SELECT value, verified FROM retailer_identities WHERE retailer_id = 'jain' AND kind = 'phone' AND active`);
   check(
     "Claim is partially_confirmed; Bittu's phone NOT applied without approval",
-    claims.rows[0]?.status === "partially_confirmed" && Number(claims.rows[0]?.confirmed_amount) === 4000 && phone.rows[0]?.value === "+919800000002",
+    claims.rows[0]?.status === "partially_confirmed" && Number(claims.rows[0]?.confirmed_amount) === 4000 && phone.rows[0]?.value === "+919000000002",
     JSON.stringify({ claims: claims.rows, phone: phone.rows }),
   );
   await db.close();

@@ -1,0 +1,62 @@
+[
+ {
+  "shop": "Arora General Store",
+  "tier": "at_risk",
+  "total": 185000,
+  "disputed": 0,
+  "unallocated": 0,
+  "collectible": 185000,
+  "action": "Offer a weekly plan (payment_plan_offer).",
+  "bills": "INV-0981: 64000 paid 0; INV-1015: 71000 paid 0; INV-1063: 50000 paid 0"
+ },
+ {
+  "shop": "Gupta Medical & General",
+  "tier": "hold",
+  "total": 22000,
+  "disputed": 22000,
+  "unallocated": 0,
+  "collectible": 0,
+  "action": "On hold: sort out the dispute first.",
+  "bills": "INV-1088: 22000 paid 0 (disputed)"
+ },
+ {
+  "shop": "Jain Kirana",
+  "tier": "standard",
+  "total": 17500,
+  "disputed": 0,
+  "unallocated": 0,
+  "collectible": 17500,
+  "action": "Standard reminder this week.",
+  "bills": "INV-1102: 28500 paid 25000; INV-1131: 14000 paid 0"
+ },
+ {
+  "shop": "Malhotra Traders",
+  "tier": "family",
+  "total": 60000,
+  "disputed": 0,
+  "unallocated": 0,
+  "collectible": 60000,
+  "action": "Talk in person (family). No messages.",
+  "bills": "INV-1001: 35000 paid 0; INV-1077: 25000 paid 0"
+ },
+ {
+  "shop": "New Bharat Stores",
+  "tier": "standard",
+  "total": 52000,
+  "disputed": 0,
+  "unallocated": 0,
+  "collectible": 52000,
+  "action": "New owner: Bittu to verify the number; send the intro (no amount).",
+  "bills": "INV-0990: 52000 paid 0"
+ },
+ {
+  "shop": "Sharma Provision",
+  "tier": "loyal_slow",
+  "total": 18000,
+  "disputed": 0,
+  "unallocated": 0,
+  "collectible": 18000,
+  "action": "Gentle nudge only.",
+  "bills": "INV-1120: 18000 paid 0"
+ }
+]

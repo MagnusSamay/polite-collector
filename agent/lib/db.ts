@@ -57,6 +57,10 @@ async function openPg(url: string): Promise<Backend> {
 async function openPglite(dir: string | null): Promise<Backend> {
   const { PGlite, types } = await import("@electric-sql/pglite");
   const opts = { parsers: { [types.INT8]: (v: string) => Number(v) } };
+  if (dir) {
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(dir, { recursive: true }); // PGlite creates only the last folder
+  }
   const db = dir ? new PGlite(`${dir}/pglite`, opts) : new PGlite(opts);
   const wrap = (c: { query: (t: string, p?: unknown[]) => Promise<{ rows: any[] }> }): Queryable => ({
     async query(text, params) {
