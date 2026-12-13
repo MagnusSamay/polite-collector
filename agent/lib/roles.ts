@@ -1,6 +1,9 @@
 import { env } from "./env";
+import { enterTenant, judgeSchema } from "./tenant";
 
-export type Role = "owner" | "salesman" | "retailer" | "app" | "none";
+// judge: a hackathon judge in JUDGE_MODE. Acts as Gurpreet, but only on their
+// own copy of the demo ledger (see tenant.ts), and nothing reaches WhatsApp.
+export type Role = "owner" | "judge" | "salesman" | "retailer" | "app" | "none";
 
 // Minimal shape of eve's SessionAuthContext that we read.
 export interface AuthLike {
@@ -24,7 +27,7 @@ export const OWNER_ONLY = new Set([
 ]);
 
 /** Tools each non-owner role may call. Owners may call every tool. */
-export const ROLE_TOOLS: Record<Exclude<Role, "owner">, ReadonlySet<string>> = {
+export const ROLE_TOOLS: Record<Exclude<Role, "owner" | "judge">, ReadonlySet<string>> = {
   salesman: new Set(["get_account", "bittu_route", "log_dispute", "record_promise", "report_visit"]),
   retailer: new Set(["handle_retailer_reply"]),
   // Schedules running as the app itself: read-only.
@@ -37,6 +40,7 @@ export function roleForTelegramChat(chatId: string): Role {
   const owner = env.gurpreetChatId() ?? env.allowedTelegramChatIds()[0] ?? null;
   if (owner !== null && chatId === owner) return "owner";
   if (env.allowedTelegramChatIds().includes(chatId)) return "salesman";
+  if (env.judgeMode() && /^\d{1,20}$/.test(chatId)) return "judge";
   return "none";
 }
 
@@ -75,8 +79,8 @@ export function roleOf(auth: AuthLike | null | undefined): Role {
 }
 
 export function toolAllowed(role: Role, toolName: string): boolean {
-  if (role === "owner") return true;
-  const allowed = ROLE_TOOLS[role as Exclude<Role, "owner">];
+  if (role === "owner" || role === "judge") return true;
+  const allowed = ROLE_TOOLS[role as Exclude<Role, "owner" | "judge">];
   return allowed ? allowed.has(toolName) : false; // unknown role: fail closed
 }
 
@@ -100,15 +104,32 @@ interface CtxLike {
 export function requireRole(ctx: CtxLike, toolName: string): { id: string; role: Role } {
   const auth = ctx.session.auth.current as AuthLike | null;
   const role = roleOf(auth);
+  bindTenant(auth);
   if (!toolAllowed(role, toolName)) {
     throw new ForbiddenError(`Role "${role}" may not use ${toolName}.`);
   }
   return { id: auth?.principalId ?? "unknown", role };
 }
 
-/** True when the approver of a call is Gurpreet himself. */
+/** True when the approver of a call is Gurpreet himself (or a judge, in their own ledger). */
 export function isOwner(principal: AuthLike | null | undefined): boolean {
-  return roleOf(principal) === "owner";
+  const role = roleOf(principal);
+  return role === "owner" || role === "judge";
+}
+
+/** The ledger a caller works on: their judge schema, or null for the real ledger. */
+export function tenantOf(auth: AuthLike | null | undefined): string | null {
+  if (roleOf(auth) !== "judge") return null;
+  return judgeSchema(String(auth?.attributes?.chat_id ?? ""));
+}
+
+/**
+ * Bind the caller's ledger for the rest of this call. Called by requireRole
+ * (every tool's execute) and callerMayRequest (every approval request), the
+ * two places a turn first touches the database.
+ */
+export function bindTenant(auth: AuthLike | null | undefined): void {
+  enterTenant(tenantOf(auth));
 }
 
 /** Auth for Gurpreet's Telegram chat, same shape as eve's defaultTelegramAuth. */

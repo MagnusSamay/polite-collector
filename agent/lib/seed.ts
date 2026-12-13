@@ -56,8 +56,11 @@ const RETAILERS: SeedRetailer[] = [
   },
 ];
 
-export async function seedIfEmpty(db: Queryable & { transaction<T>(fn: (t: Queryable) => Promise<T>): Promise<T> }) {
-  if (process.env.SEED_DEMO === "0") return;
+export async function seedIfEmpty(
+  db: Queryable & { transaction<T>(fn: (t: Queryable) => Promise<T>): Promise<T> },
+  force = false, // judge ledgers are always seeded
+) {
+  if (process.env.SEED_DEMO === "0" && !force) return;
   await db.transaction(async (t) => {
     const [{ n }] = await t.query<{ n: number }>(`SELECT count(*)::int AS n FROM retailers`);
     if (n > 0) return;
