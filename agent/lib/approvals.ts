@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import type { Queryable } from "./db";
 import { q } from "./db";
 import { env } from "./env";
-import { isOwner, roleOf, toolAllowed, type AuthLike } from "./roles";
+import { bindTenant, isOwner, roleOf, tenantOf, toolAllowed, type AuthLike } from "./roles";
+import { currentTenant } from "./tenant";
 import { audit, newId } from "./store";
 
 // Approval binding. eve shows the Approve/Deny card and resumes the call; we
@@ -50,7 +51,9 @@ export async function recordApproval(
 
 /** Deny early (no card) unless the caller may use the tool at all. */
 export function callerMayRequest(ctx: { session: { auth: { current: unknown } } }, toolName: string): string | null {
-  const role = roleOf(ctx.session.auth.current as AuthLike | null);
+  const auth = ctx.session.auth.current as AuthLike | null;
+  const role = roleOf(auth);
+  bindTenant(auth);
   return toolAllowed(role, toolName) ? null : `Role "${role}" may not use ${toolName}.`;
 }
 
@@ -76,6 +79,9 @@ interface ExecCtx {
 export async function consumeApproval(t: Queryable, ctx: ExecCtx, currentFingerprint: string): Promise<string> {
   const responder = ctx.approval?.responder as AuthLike | undefined;
   if (!responder || !isOwner(responder)) throw new Error("This action needs Gurpreet's own approval.");
+  // A tap only counts on the ledger it belongs to: a judge can't approve
+  // Gurpreet's actions, nor another judge's.
+  if (tenantOf(responder) !== currentTenant()) throw new Error("This approval belongs to a different ledger.");
   const [row] = await t.query<{ id: string; status: string; fingerprint: string; expired: boolean }>(
     `SELECT id, status, fingerprint, (expires_at < now()) AS expired
        FROM approval_requests WHERE session_id = $1 AND call_id = $2 FOR UPDATE`,

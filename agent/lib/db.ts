@@ -1,5 +1,6 @@
 import { env } from "./env";
 import { MIGRATIONS } from "./schema";
+import { currentTenant } from "./tenant";
 
 // One Postgres for all money state.
 // - DATABASE_URL set  → node-postgres pool (production: Neon, RDS, …).
@@ -81,7 +82,7 @@ async function open(): Promise<Backend> {
   return b;
 }
 
-async function migrate(b: Backend): Promise<void> {
+async function migrate(b: Backend, forceSeed = false): Promise<void> {
   await b.query(`CREATE TABLE IF NOT EXISTS schema_migrations (id int PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
   for (const [i, sql] of MIGRATIONS.entries()) {
     await b.transaction(async (tx) => {
@@ -94,7 +95,81 @@ async function migrate(b: Backend): Promise<void> {
     });
   }
   const { seedIfEmpty } = await import("./seed");
-  await seedIfEmpty(b);
+  await seedIfEmpty(b, forceSeed);
+}
+
+// ---------------------------------------------------------------- judge ledgers
+// A judge's queries run inside a transaction that sets search_path to their
+// schema ONLY (no public fallback), so an unqualified table name can never
+// reach the real ledger.
+
+const SCHEMA_RE = /^judge_\d{1,20}$/;
+const ready = new Map<string, Promise<void>>();
+
+function scoped(b: Backend, schema: string): Backend {
+  if (!SCHEMA_RE.test(schema)) throw new Error(`Bad tenant schema: ${schema}`);
+  const enter = (t: Queryable) => t.query(`SET LOCAL search_path TO ${schema}`);
+  return {
+    query: (text, params) =>
+      b.transaction(async (t) => {
+        await enter(t);
+        return t.query(text, params);
+      }),
+    transaction: (fn) =>
+      b.transaction(async (t) => {
+        await enter(t);
+        return fn(t);
+      }),
+    close: () => b.close(),
+  };
+}
+
+async function createTenant(b: Backend, schema: string): Promise<void> {
+  try {
+    await b.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`);
+  } catch (e) {
+    if (!isUniqueViolation(e)) throw e; // another instance created it first
+  }
+  await migrate(scoped(b, schema), true);
+}
+
+function ensureTenant(b: Backend, schema: string): Promise<void> {
+  let p = ready.get(schema);
+  if (!p) {
+    p = createTenant(b, schema).catch((e) => {
+      ready.delete(schema);
+      throw e;
+    });
+    ready.set(schema, p);
+  }
+  return p;
+}
+
+/** Postgres undefined-table: the schema was reset by another instance. */
+function isUndefinedTable(e: unknown): boolean {
+  return (e as { code?: string })?.code === "42P01";
+}
+
+async function inTenant<T>(schema: string, fn: (b: Backend) => Promise<T>): Promise<T> {
+  const b = await get();
+  await ensureTenant(b, schema);
+  try {
+    return await fn(scoped(b, schema));
+  } catch (e) {
+    if (!isUndefinedTable(e)) throw e;
+    ready.delete(schema);
+    await ensureTenant(b, schema);
+    return fn(scoped(b, schema));
+  }
+}
+
+/** Drop a judge's ledger and seed a fresh one. */
+export async function resetTenant(schema: string): Promise<void> {
+  if (!SCHEMA_RE.test(schema)) throw new Error(`Bad tenant schema: ${schema}`);
+  const b = await get();
+  ready.delete(schema);
+  await b.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+  await ensureTenant(b, schema);
 }
 
 function splitSql(sql: string): string[] {
@@ -118,11 +193,20 @@ async function get(): Promise<Backend> {
 
 /** Run one statement outside a transaction. */
 export async function q<T = Record<string, any>>(text: string, params?: unknown[]): Promise<T[]> {
+  const schema = currentTenant();
+  if (schema) return inTenant(schema, (b) => b.query<T>(text, params));
+  return (await get()).query<T>(text, params);
+}
+
+/** Run one statement on the real ledger, whatever tenant is bound (webhook de-dup, caps). */
+export async function qPublic<T = Record<string, any>>(text: string, params?: unknown[]): Promise<T[]> {
   return (await get()).query<T>(text, params);
 }
 
 /** Run `fn` in one transaction: all of it commits, or none of it. */
 export async function tx<T>(fn: (t: Queryable) => Promise<T>): Promise<T> {
+  const schema = currentTenant();
+  if (schema) return inTenant(schema, (b) => b.transaction(fn));
   return (await get()).transaction(fn);
 }
 
@@ -131,6 +215,7 @@ export async function closeDb(): Promise<void> {
   if (!backend) return;
   const b = await backend;
   backend = null;
+  ready.clear();
   await b.close();
 }
 

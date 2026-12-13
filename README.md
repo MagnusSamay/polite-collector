@@ -11,6 +11,7 @@ Gurpreet Distributors (FMCG, Ludhiana) has money stuck with kirana shops. Gurpre
 - **Disputes and payments untangled.** Disputed bills are left out of reminders. "Bhej diya" is stored as an unverified claim. Only Gurpreet's confirmation changes dues, and payments are allocated to the oldest bill first.
 - **Promise tracking.** Promises ("₹10,000 by Friday") are recorded. A daily 18:30 IST check lists the broken ones with a polite next step.
 - **Bittu's route.** Bittu sees the shops to visit and reports visits. A new phone number or cash he collects becomes a pending item for Gurpreet to approve.
+- **Judge mode (try it live).** With `JUDGE_MODE=1`, anyone who opens the Telegram bot plays Gurpreet on their own copy of the demo ledger, in a separate Postgres schema. WhatsApp is always off for them, `/reset` gives a fresh ledger, and each chat is capped per day. Gurpreet's real ledger is never touched (`test/unit/judge-mode.test.ts`, `test/judge-telegram.test.ts`).
 
 ## 2. The demo shops
 
@@ -73,6 +74,7 @@ Without `DATABASE_URL`, the app runs an embedded Postgres (PGlite) in `.data/`. 
 | Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET_TOKEN`, `TELEGRAM_BOT_USERNAME`, `GURPREET_TELEGRAM_CHAT_ID`, `ALLOWED_TELEGRAM_CHAT_IDS` |
 | WhatsApp | `WHATSAPP_MODE`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ALLOWED_RECIPIENTS`, `WHATSAPP_APPROVED_TEMPLATES` |
 | UPI pay link | `UPI_VPA`, `UPI_PAYEE_NAME`, `PAY_LINK_SECRET`, `PAY_LINK_DAYS` |
+| Judge mode | `JUDGE_MODE`, `JUDGE_DAILY_CAP` |
 | Other | `PUBLIC_URL`, `SENDER_NAME`, `APPROVAL_TTL_MINUTES`, `POLITE_DEMO_UI` |
 
 ## 7. Two example conversations

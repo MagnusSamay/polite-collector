@@ -20,8 +20,9 @@
     "test:telegram": "node test/telegram-channel.test.ts",
     "reset": "rm -rf .data/pglite .data/demo",
     "test:whatsapp": "node test/whatsapp-channel.test.ts",
+    "test:judge": "node test/judge-telegram.test.ts",
     "test:unit": "node --import tsx --test test/unit/*.test.ts",
-    "test": "npm run typecheck && npm run test:unit && npm run test:telegram && npm run test:whatsapp && npm run eval",
+    "test": "npm run typecheck && npm run test:unit && npm run test:telegram && npm run test:judge && npm run test:whatsapp && npm run eval",
     "demo": "WHATSAPP_MODE=off POLITE_SCRIPTED_MODEL=1 POLITE_DEMO_UI=1 DATA_DIR=.data/demo DATABASE_URL= TELEGRAM_BOT_TOKEN= WHATSAPP_ACCESS_TOKEN= WHATSAPP_APP_SECRET=local-demo-secret WHATSAPP_PHONE_NUMBER_ID=DEMO UPI_VPA=gurpreetdist.demo@okhdfc UPI_PAYEE_NAME=\"Gurpreet Distributors\" PUBLIC_URL=http://localhost:2000 eve dev --no-ui"
   },
   "dependencies": {

@@ -41,7 +41,7 @@ export default defineTool({
       whatsappLinked: !!r.waId,
       whatsappOptIn: r.whatsappOptIn,
       ownerChanged: r.ownerChanged,
-      creditLimit: role === "owner" && r.creditLimit !== null ? rupees(r.creditLimit) : undefined,
+      creditLimit: (role === "owner" || role === "judge") && r.creditLimit !== null ? rupees(r.creditLimit) : undefined,
       notes: r.notes,
     };
   },

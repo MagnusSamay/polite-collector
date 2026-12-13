@@ -1,6 +1,8 @@
 // Every setting the app reads from the environment, in one place.
 // Values are read on each call so tests and `eve dev` reloads pick up changes.
 
+import { currentTenant } from "./tenant";
+
 export type WhatsAppMode = "off" | "sandbox" | "live";
 
 function list(name: string): string[] {
@@ -12,9 +14,20 @@ function list(name: string): string[] {
 
 export const env = {
   whatsappMode(): WhatsAppMode {
+    // A judge's copy of the ledger never reaches real WhatsApp, whatever the setting.
+    if (currentTenant()) return "off";
     const v = (process.env.WHATSAPP_MODE ?? "off").trim().toLowerCase();
     if (v === "sandbox" || v === "live") return v;
     return "off";
+  },
+  /** JUDGE_MODE=1: any other private Telegram chat gets its own demo ledger. */
+  judgeMode(): boolean {
+    return process.env.JUDGE_MODE?.trim() === "1";
+  },
+  /** Messages a judge's chat may send per 24 hours. */
+  judgeDailyCap(): number {
+    const n = Number(process.env.JUDGE_DAILY_CAP);
+    return Number.isInteger(n) && n > 0 ? n : 40;
   },
   gurpreetChatId(): string | null {
     return process.env.GURPREET_TELEGRAM_CHAT_ID?.trim() || null;
