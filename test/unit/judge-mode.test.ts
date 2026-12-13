@@ -169,3 +169,39 @@ describe("hook messages retry", async () => {
     assert.equal(calls, 3);
   });
 });
+
+describe("pay links from a judge ledger", async () => {
+  const { payPage } = await import("../../agent/lib/pay-page");
+  test("open a 'Demo only: not payable' page with no UPI ID, QR or pay button", async () => {
+    Object.assign(process.env, { UPI_VPA: "gurpreetdist@okhdfc", UPI_PAYEE_NAME: "Gurpreet Distributors", PUBLIC_URL: "https://collect.example.in" });
+    process.env.WHATSAPP_MODE = "live"; // production-like: real links must still work, judge links must not be payable
+    try {
+      const JUDGE_C = tg("900003");
+      const token = await runInTenant(null, async () => {
+        const ctx = ctxFor(JUDGE_C, JUDGE_C);
+        assert.equal(callerMayRequest(ctx, "send_reminder"), null);
+        const p = await prepare("arora", "reminder", undefined);
+        assert.ok(!("refused" in p), JSON.stringify(p));
+        await recordApproval(ctx as never, { retailerId: "arora", fingerprint: p.fingerprint, payload: {}, prompt: "x" });
+        requireRole(ctx, "send_reminder");
+        const entry = await tx(async (t) => enqueue(t, p, await consumeApproval(t, ctx, p.fingerprint), { id: "telegram:900003", role: "owner" }));
+        assert.equal(entry.status, "simulated");
+        assert.ok(entry.payToken, "the judge's Arora draft carries a pay link");
+        return entry.payToken!;
+      });
+      const html = await (await payPage(token)).text();
+      assert.match(html, /Demo only: not payable/);
+      assert.match(html, /Arora/);
+      assert.match(html, /25,000/);
+      assert.doesNotMatch(html, /gurpreetdist@okhdfc/, "no real UPI ID");
+      assert.doesNotMatch(html, /upi:\/\/|<svg|class="btn"/, "nothing payable");
+    } finally {
+      process.env.WHATSAPP_MODE = "off";
+      delete process.env.UPI_VPA;
+    }
+  });
+  test("an unknown token is still 'not valid'", async () => {
+    const html = await (await payPage("A".repeat(22))).text();
+    assert.match(html, /This link is not valid/);
+  });
+});
