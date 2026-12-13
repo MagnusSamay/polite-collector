@@ -11,7 +11,7 @@ Gurpreet Distributors (FMCG, Ludhiana) has money stuck with kirana shops. Gurpre
 - **Disputes and payments untangled.** Disputed bills are left out of reminders. "Bhej diya" is stored as an unverified claim. Only Gurpreet's confirmation changes dues, and payments are allocated to the oldest bill first.
 - **Promise tracking.** Promises ("₹10,000 by Friday") are recorded. A daily 18:30 IST check lists the broken ones with a polite next step.
 - **Bittu's route.** Bittu sees the shops to visit and reports visits. A new phone number or cash he collects becomes a pending item for Gurpreet to approve.
-- **Judge mode (try it live).** With `JUDGE_MODE=1`, anyone who opens the Telegram bot plays Gurpreet on their own copy of the demo ledger, in a separate Postgres schema. WhatsApp is always off for them, `/reset` gives a fresh ledger, and each chat is capped per day. Gurpreet's real ledger is never touched (`test/unit/judge-mode.test.ts`, `test/judge-telegram.test.ts`).
+- **Judge mode (try it live).** With `JUDGE_MODE=1`, anyone who opens the Telegram bot plays Gurpreet on their own copy of the demo ledger, in a separate Postgres schema. WhatsApp is always off for them, `/start` opens a 7-step guided tour (tap a numbered button or send the number; each reply ends with the next step), `/reset` gives a fresh ledger, and each chat is capped per day. Gurpreet's real ledger is never touched (`test/unit/judge-mode.test.ts`, `test/judge-telegram.test.ts`).
 
 ## 2. The demo shops
 

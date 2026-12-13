@@ -1,5 +1,7 @@
 import { mockModel } from "eve/evals";
 
+import { JUDGE_MARKER, menuPick, nextHint } from "./judge-menu";
+
 // A deterministic stand-in for the LLM, used when POLITE_SCRIPTED_MODEL=1:
 // offline demos, evals and the channel tests. It routes a message to one tool
 // by keywords and then summarises the tool result. It is NOT the product's
@@ -151,13 +153,18 @@ export function scriptedModel() {
     modelId: "polite-script",
     provider: "polite-collector",
     respond: ({ messages, lastUserMessage, toolResults }) => {
+      // Judges (and only judges) can send a tour step's number instead of the words.
+      const judge = messages.some((m) => m.role !== "assistant" && m.text.includes(JUDGE_MARKER));
+      const pick = judge ? menuPick(lastUserMessage ?? "") : null;
       const last = messages[messages.length - 1];
       if (last?.role === "tool" && toolResults.length > 0) {
         const r = toolResults[toolResults.length - 1]!;
-        return summarise(r.name, r.output, r.isError, lastUserMessage ?? "");
+        const text = summarise(r.name, r.output, r.isError, pick?.line ?? lastUserMessage ?? "");
+        return pick ? `${text}\n\n${nextHint(pick.step)}` : text;
       }
-      const call = route(lastUserMessage ?? "");
+      const call = route(pick?.line ?? lastUserMessage ?? "");
       if (!call) {
+        if (judge) return "I didn't catch that. Send a number from 1 to 7 for the tour, or /menu to see it.";
         return "Main Gurpreet ji ka hisaab assistant hoon. Try: \"Is hafte kis pe focus karun?\", \"Arora ka hisaab\", \"Arora ko reminder bhejo\".";
       }
       return { toolCalls: [call] };
