@@ -132,7 +132,16 @@ Plus 27 unit tests (approval binding, claims, outbox concurrency, signatures, UP
 
 ## 9. Answers to the "Questions to think about"
 
-<!-- TODO: paste the 6 questions from the problem PDF and answer each in one line. -->
+Our demo shops stand in for the brief's: Sharma Provision is our Sethi (loyal but slow), and Gupta Medical is our Kapoor (a disputed amount).
+
+| Question | Our answer | How the agent enforces it |
+|---|---|---|
+| **Arora** still buys on cash but owes ₹1.85 lakh from a year ago. Push harder, or protect the relationship? | Both. Offer a weekly ₹25,000 plan with a UPI link, not a lump-sum demand. Keeping new orders on cash until the plan is on track is Gurpreet's call. | Tier `at_risk` → `payment_plan_offer` template. Gurpreet approves the draft. If Arora promises a date, `promise-check` flags it when it passes. |
+| **Sethi** is 12 days late but always pays. Remind them at all? | Yes, but softly: one gentle nudge, never a firm tone. | Tier `loyal_slow` allows only the gentle template; the guard refuses anything firmer. |
+| **Kapoor** claims a ₹12,000 return that isn't in the records. Who is right, and what until it's settled? | Neither side is assumed right. Log the ₹12,000 as a dispute, have Bittu check the return challan or stock, and keep asking politely for the other ₹26,000. Gurpreet decides. | A dispute row on the bill. Reminders cover only the undisputed amount (`collectible()`); a blanket dispute or `hold` tier blocks reminders altogether. |
+| **New Bharat** owes the most and the phone is dead. Next step, and who takes it? | Bittu, in person: meet the new owner, get the number and WhatsApp consent. Then an intro with no amount. | `phoneVerified` false → no sends, a task for Bittu. `ownerChanged` → only the `intro` template, never an amount. |
+| **Jain** paid ₹25,000 without saying what for. Which invoices? | Bills Jain names first, else oldest undisputed first. Nothing moves until Gurpreet confirms he received the money. | "Bhej diya" becomes a pending claim that pauses reminders. On confirmation, `claims.ts` allocates named bills, then oldest undisputed, then disputed last. |
+| **Malhotra**: nothing formal. What can the agent still do? | Keep the account visible and tracked, and suggest a casual line Gurpreet can say in person. It sends nothing itself. | Tier `family` → the guard refuses every WhatsApp send, including a "strict notice" asked for in anger. |
 
 ## 10. Limits and next steps
 
