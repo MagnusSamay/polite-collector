@@ -3,7 +3,7 @@ import { defaultTelegramAuth, telegramChannel } from "eve/channels/telegram";
 import { qPublic, resetTenant } from "../lib/db";
 import { env } from "../lib/env";
 import { roleForTelegramChat } from "../lib/roles";
-import { JUDGE_MARKER, menuKeyboard, welcome } from "../lib/judge-menu";
+import { JUDGE_MARKER, menuKeyboard, postWithRetry, welcome } from "../lib/judge-menu";
 import { judgeSchema } from "../lib/tenant";
 
 // Gurpreet's control room. Only chats listed in ALLOWED_TELEGRAM_CHAT_IDS
@@ -42,17 +42,17 @@ export default telegramChannel({
         [`${chatId}:%`],
       );
       if (n > cap) {
-        if (n === cap + 1) await ctx.telegram.post(`That's ${cap} messages today, the demo limit. Come back tomorrow, or see the code: github.com/naitik-raj17/polite-collector`);
+        if (n === cap + 1) await postWithRetry((m) => ctx.telegram.post(m), `That's ${cap} messages today, the demo limit. Come back tomorrow, or see the code: github.com/naitik-raj17/polite-collector`);
         return null;
       }
       const cmd = (message.text ?? "").trim().split(/[\s@]/)[0]?.toLowerCase();
       if (cmd === "/start" || cmd === "/help" || cmd === "/menu") {
-        await ctx.telegram.post({ text: welcome(cap), reply_markup: menuKeyboard() });
+        await postWithRetry((m) => ctx.telegram.post(m), { text: welcome(cap), reply_markup: menuKeyboard() });
         return null;
       }
       if (cmd === "/reset") {
         await resetTenant(judgeSchema(chatId));
-        await ctx.telegram.post({ text: "Fresh ledger ready: six shops, ₹3,79,500 overdue. Send 1 to start the tour.", reply_markup: menuKeyboard() });
+        await postWithRetry((m) => ctx.telegram.post(m), { text: "Fresh ledger ready: six shops, ₹3,79,500 overdue. Send 1 to start the tour.", reply_markup: menuKeyboard() });
         return null;
       }
     }

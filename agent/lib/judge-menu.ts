@@ -60,3 +60,21 @@ ${steps}
 You can also type your own, like "Sharma ka hisaab".
 /menu shows this again · /reset gives a fresh ledger · ${cap} messages a day.`;
 }
+
+/**
+ * Send a message straight from the Telegram webhook hook, retrying twice.
+ * On Vercel a reused idle connection can fail with ECONNRESET; eve's own
+ * replies retry, but these hook messages would otherwise just be lost.
+ * A retry may rarely repeat a message; for a welcome or notice that's fine.
+ */
+export async function postWithRetry<M>(post: (m: M) => Promise<unknown>, message: M, delaysMs = [300, 900]): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await post(message);
+      return;
+    } catch (e) {
+      if (attempt >= delaysMs.length) throw e;
+      await new Promise((r) => setTimeout(r, delaysMs[attempt]));
+    }
+  }
+}
