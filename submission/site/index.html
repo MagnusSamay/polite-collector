@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Polite Collector</title>
-<meta name="claude:search" content="An interactive project report for an eve agent that helps a small distributor collect overdue payments politely. It has a Telegram bot to try live and links to the live agent, source, report and zip. Visitors replay Telegram chats with working Approve and Deny cards, flip between a naive bot and the agent shop by shop, and test the send guard. It looks like a painted wholesale-market shop board: deep green with mustard signboard lettering, cream panels and a phone-style chat mock-up.">
+<meta name="claude:search" content="An interactive project report for an eve agent that helps a small distributor collect overdue payments politely. It has a Telegram bot to try live, an editable ledger checked by the same guard rules, a preview of WhatsApp onboarding, and links to the live agent, source, report and zip. Visitors replay Telegram chats with working Approve and Deny cards, flip between a naive bot and the agent shop by shop, and test the send guard. It looks like a painted wholesale-market shop board: deep green with mustard signboard lettering, cream panels and a phone-style chat mock-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
@@ -195,6 +195,56 @@ footer b{font-family:var(--disp);text-transform:uppercase;font-size:26px}
 .qr{margin:0;background:var(--cream);padding:12px;width:min(240px,100%);justify-self:center}
 .qr svg{display:block;width:100%;height:auto}
 .qr figcaption{color:var(--ink);text-align:center;font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:18px;margin-top:6px}
+.ltools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ltools button,.filebtn{font-size:18px;min-height:48px}
+.filebtn{display:inline-flex;align-items:center;font-family:var(--disp);font-weight:900;text-transform:uppercase;letter-spacing:.02em;border:2px solid var(--mustard);color:var(--mustard);padding:8px 20px;cursor:pointer;border-radius:2px;margin:0}
+.filebtn:focus-within{outline:3px solid var(--mustard);outline-offset:3px}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.csvbox{border:2px dashed var(--rule);padding:0 16px;margin-bottom:12px}
+.csvbox summary{cursor:pointer;font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:20px;color:var(--mustard);padding:12px 0;min-height:44px}
+textarea{font:14px/1.5 ui-monospace,Menlo,monospace;width:100%;background:var(--cream);color:var(--ink);border:2px solid var(--cream);border-radius:2px;padding:10px}
+.lmsg{min-height:1.5em;color:var(--mustard);margin:4px 0}
+.ltotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 16px}
+@media(max-width:700px){.ltotals{grid-template-columns:minmax(0,1fr)}}
+.ltotals div{background:var(--cream);color:var(--ink);padding:14px 16px;font-size:15px;line-height:1.35}
+.ltotals .num{font-size:44px;color:var(--ink)}
+.ltotals .bad .num{color:var(--harm)}
+.ltable{border-collapse:collapse;width:100%;min-width:1100px;font-size:15px}
+.ltable th{font-family:var(--disp);text-transform:uppercase;font-weight:700;font-size:16px;text-align:left;padding:8px 6px;border-bottom:2px solid var(--mustard);color:var(--mustard)}
+.ltable td{padding:6px;border-bottom:1.5px dashed var(--rule);vertical-align:top}
+.ltable input[type=text],.ltable input[type=number],.ltable select{min-height:44px;padding:6px 8px;font-size:16px}
+.ltable input[data-k=shop]{width:11em}.ltable input[data-k=owner]{width:6.5em}.ltable select{width:8.5em}.ltable input[type=number]{width:6.5em}
+.ltable input[type=checkbox]{width:24px;height:24px;min-height:24px;accent-color:var(--mustard)}
+.ltable td.ck{text-align:center;vertical-align:middle}
+.ltable .vd{min-width:14em;font-size:14px}
+.ltable .vd b{display:block;font-family:var(--disp);font-size:18px;text-transform:uppercase}
+.ltable .vd.ok b{color:var(--mustard)}
+.ltable .vd.no b{color:#FF9A8C}
+.ltable .del{min-height:44px;padding:4px 12px;font-size:16px;border-color:var(--cream);color:var(--cream)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 12px}
+@media(max-width:700px){.wsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wsteps button{display:flex;gap:10px;align-items:center;text-align:left;font-size:17px;line-height:1.05;border-color:var(--cream);color:var(--cream);padding:8px 12px}
+.wsteps button em{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-2);color:var(--mustard);font-size:20px}
+.wsteps button.on{background:var(--mustard);border-color:var(--mustard);color:var(--ink)}
+.wsteps button.on em{background:var(--ink)}
+.wsteps button.done{border-color:var(--mustard)}
+.wpanel{background:var(--cream);color:var(--ink);padding:clamp(18px,3vw,32px);min-height:260px}
+.wpanel h3{font-size:30px;margin-bottom:10px}
+.wpanel p,.wpanel li{color:var(--ink);font-size:16px}
+.wpanel code{color:var(--ink);font-weight:600}
+.wpanel a{color:var(--ink);font-weight:700}
+.wpanel ul{padding-left:20px;margin:8px 0 12px}
+.wpanel .note{border-top:2px solid var(--ink);padding-top:10px;margin-top:14px;font-size:15px}
+.wpanel select{max-width:14em;border-color:var(--ink)}
+.wtiers{display:grid;gap:8px;margin:10px 0}
+.wtiers div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1.5px dashed #9fb7ab;padding-bottom:8px}
+.chk2{list-style:none;padding:0!important}
+.chk2 li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1.5px dashed #9fb7ab}
+.chk2 b{font-family:var(--disp);font-size:18px;text-transform:uppercase;min-width:4.5em}
+.chk2 .y{color:#0E4D3A}.chk2 .n{color:var(--harm)}
+.golive{margin-top:14px;background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.golive:disabled{opacity:1;cursor:not-allowed}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .links a{display:flex;flex-direction:column;gap:4px;border:2px solid var(--mustard);padding:16px 18px;text-decoration:none;color:var(--cream);min-height:44px}
 .links a:hover{background:var(--mustard);color:var(--ink)}
@@ -212,7 +262,7 @@ footer b{font-family:var(--disp);text-transform:uppercase;font-size:26px}
 </div></div>
 
 <nav class="scroll band" style="padding-block:4px" aria-label="Sections">
-  <a href="#demo">Demo chat</a><a href="#try">Try it live</a><a href="#links">Links</a><a href="#shops">Shops</a><a href="#guard">Try the guard</a><a href="#questions">Six questions</a><a href="#how">How it works</a><a href="#evals">Evals</a><a href="#ledger">Ledger</a><a href="#run">Run it</a><a href="#limits">Limits</a>
+  <a href="#demo">Demo chat</a><a href="#try">Try it live</a><a href="#links">Links</a><a href="#shops">Shops</a><a href="#guard">Try the guard</a><a href="#own-ledger">Your ledger</a><a href="#onboard">Onboarding</a><a href="#questions">Six questions</a><a href="#how">How it works</a><a href="#evals">Evals</a><a href="#ledger">Ledger</a><a href="#run">Run it</a><a href="#limits">Limits</a>
 </nav>
 
 <header class="band" id="demo"><div class="wrap hero">
@@ -287,6 +337,41 @@ footer b{font-family:var(--disp);text-transform:uppercase;font-size:26px}
     </div>
     <div class="verdict" id="verdict" aria-live="polite"></div>
   </div>
+</div></section>
+
+<section class="band zone" id="own-ledger"><div class="wrap">
+  <h2>Try it with your own ledger</h2>
+  <p class="lede">Edit the shops below, or paste your own CSV. For every shop the page runs the same guard rules as above and shows whether a payment reminder could go out, and if not, why.</p>
+  <p class="small mute">Everything stays in your browser. Nothing is uploaded or sent.</p>
+  <div class="ltools">
+    <button id="lAdd">Add a shop</button>
+    <button id="lDemo">Reset to the demo shops</button>
+    <button id="lCopy">Copy as CSV</button>
+    <label class="filebtn">Upload a CSV<input type="file" id="lFile" accept=".csv,text/csv"></label>
+  </div>
+  <details class="csvbox"><summary>Paste a CSV</summary>
+    <p class="small">Columns: <code>shop,owner,tier,due,disputed,phone_verified,whatsapp_optin,owner_changed,claim_pending</code>. Tier is one of <code>loyal_slow</code>, <code>standard</code>, <code>at_risk</code>, <code>family</code>, <code>hold</code>. Yes/no columns take yes, no, true, false, 1 or 0.</p>
+    <label for="lCsv">CSV text</label>
+    <textarea id="lCsv" rows="6" spellcheck="false">shop,owner,tier,due,disputed,phone_verified,whatsapp_optin,owner_changed,claim_pending
+Kapoor Kiryana,Kapoor,standard,38000,12000,yes,yes,no,no
+Sethi Super Mart,Sethi,loyal_slow,62400,0,yes,yes,no,no</textarea>
+    <div class="ltools"><button id="lLoad" class="fill">Load this CSV</button><button id="lAppend">Add these to the table</button></div>
+  </details>
+  <p id="lMsg" class="lmsg" role="status" aria-live="polite"></p>
+  <div class="ltotals" id="lTotals"></div>
+  <div class="scroll"><table class="ltable">
+    <thead><tr><th>Shop</th><th>Owner</th><th>Tier</th><th>Due (₹)</th><th>Disputed (₹)</th><th>Number verified</th><th>WhatsApp opt-in</th><th>New owner</th><th>Says paid</th><th>Reminder?</th><th><span class="sr">Remove</span></th></tr></thead>
+    <tbody id="lBody"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="onboard"><div class="wrap">
+  <span class="tag fill">Production onboarding: preview, not live</span>
+  <h2 style="margin-top:14px">How a distributor would connect their own WhatsApp</h2>
+  <p class="lede">Four steps from sign-up to the first approved reminder. This is a walkthrough of the planned flow; nothing here connects to WhatsApp.</p>
+  <div class="wsteps" id="wSteps" role="tablist" aria-label="Onboarding steps"></div>
+  <div class="wpanel" id="wPanel" role="tabpanel" aria-live="polite"></div>
+  <div class="ltools"><button id="wBack">Back</button><button id="wNext" class="fill">Next</button></div>
 </div></section>
 
 <section class="band zone" id="questions"><div class="wrap">
@@ -522,6 +607,199 @@ $("#gKind").addEventListener("click", (e) => { const b = e.target.closest("butto
 $("#gText").addEventListener("input", drawGuard);
 $("#gClaim").addEventListener("change", drawGuard);
 drawGuard();
+
+/* ---------- own ledger (same rules as the guard above) ---------- */
+const TIERS = ["loyal_slow", "standard", "at_risk", "family", "hold"];
+const DEMO = [
+  ["Arora General Store", "Arora", "at_risk", 185000, 0, 1, 1, 0, 0],
+  ["Jain Kirana", "Jain", "standard", 42500, 0, 1, 1, 0, 0],
+  ["Sharma Provision", "Sharma", "loyal_slow", 18000, 0, 1, 1, 0, 0],
+  ["Malhotra Traders", "Malhotra", "family", 60000, 0, 1, 1, 0, 0],
+  ["New Bharat Stores", "Bharat", "standard", 52000, 0, 0, 0, 1, 0],
+  ["Gupta Medical & General", "Gupta", "hold", 22000, 22000, 1, 1, 0, 0],
+];
+const COLS = ["shop", "owner", "tier", "due", "disputed", "phone_verified", "whatsapp_optin", "owner_changed", "claim_pending"];
+const mk = (a) => ({ shop: a[0], owner: a[1], tier: a[2], due: a[3], disputed: a[4], verified: !!a[5], optin: !!a[6], changed: !!a[7], claim: !!a[8] });
+let ledger = DEMO.map(mk);
+const weekly = (n) => Math.max(5000, Math.ceil(n / 8 / 5000) * 5000);
+function verdict(r) {
+  const shop = r.shop.trim() || "This shop", owner = r.owner.trim() || shop;
+  const no = (why) => ({ ok: false, why });
+  if (!r.shop.trim()) return no("Give the shop a name.");
+  if (r.tier === "family") return no(`${shop} is family. No WhatsApp reminders: talk to ${owner} ji in person.`);
+  if (r.tier === "hold") return no(`${shop} is on hold (open issue). No reminders until Gurpreet clears the hold.`);
+  if (r.claim) return no(`${shop} says they already paid (1 unverified claim). Confirm or reject the claim before reminding them.`);
+  if (!r.verified) return no(`${shop}'s number is not verified yet. Ask Bittu to confirm it on his visit.`);
+  if (!r.optin) return no(`${shop} has not agreed to WhatsApp updates. Bittu can ask: "Hisaab WhatsApp pe bhej dein?"`);
+  if (r.changed) return no(`${shop} has a new owner. Send the intro first (no amounts), then talk about dues in person.`);
+  const c = Math.max(0, (r.due || 0) - (r.disputed || 0));
+  if (c <= 0) return no(`${shop} owes nothing that isn't disputed. No reminder needed.`);
+  const how = r.tier === "at_risk" ? `Weekly plan of ${inr(weekly(c))}` : r.tier === "loyal_slow" ? "Gentle nudge" : "Standard reminder";
+  return { ok: true, amount: c, why: `${how} for ${inr(c)}, template ${TPL[r.tier]}. Gurpreet approves it first.` };
+}
+function cellVerdict(r) {
+  const v = verdict(r);
+  return `<td class="vd ${v.ok ? "ok" : "no"}"><b>${v.ok ? "Can go" : "Blocked"}</b>${esc(v.why)}</td>`;
+}
+function drawLedger() {
+  $("#lBody").innerHTML = ledger.map((r, i) => `<tr data-i="${i}">
+    <td><input type="text" data-k="shop" value="${esc(r.shop)}" aria-label="Shop name"></td>
+    <td><input type="text" data-k="owner" value="${esc(r.owner)}" aria-label="Owner"></td>
+    <td><select data-k="tier" aria-label="Tier">${TIERS.map((t) => `<option${t === r.tier ? " selected" : ""}>${t}</option>`).join("")}</select></td>
+    <td><input type="number" min="0" step="500" data-k="due" value="${r.due}" aria-label="Due in rupees"></td>
+    <td><input type="number" min="0" step="500" data-k="disputed" value="${r.disputed}" aria-label="Disputed in rupees"></td>
+    ${["verified", "optin", "changed", "claim"].map((k) => `<td class="ck"><input type="checkbox" data-k="${k}"${r[k] ? " checked" : ""} aria-label="${k}"></td>`).join("")}
+    ${cellVerdict(r)}
+    <td><button class="del" data-del="${i}" aria-label="Remove ${esc(r.shop)}">✕</button></td></tr>`).join("");
+  drawTotals();
+}
+function drawTotals() {
+  let okN = 0, okAmt = 0, noN = 0, noAmt = 0, disp = 0;
+  for (const r of ledger) {
+    const v = verdict(r);
+    disp += Math.min(r.disputed || 0, r.due || 0);
+    if (v.ok) { okN++; okAmt += v.amount; } else { noN++; noAmt += r.due || 0; }
+  }
+  $("#lTotals").innerHTML = `<div><span class="num">${inr(okAmt)}</span>${okN} shop${okN === 1 ? "" : "s"} can get a reminder now</div>
+    <div class="bad"><span class="num">${inr(noAmt)}</span>${noN} shop${noN === 1 ? "" : "s"} held back, each with a reason</div>
+    <div><span class="num">${inr(disp)}</span>disputed, never chased</div>`;
+  drawWizard();
+}
+$("#lBody").addEventListener("input", (e) => {
+  const el = e.target, tr = el.closest("tr");
+  if (!tr || !el.dataset.k) return;
+  const r = ledger[Number(tr.dataset.i)], k = el.dataset.k;
+  r[k] = el.type === "checkbox" ? el.checked : el.type === "number" ? Math.max(0, Number(el.value) || 0) : el.value;
+  tr.querySelector(".vd").outerHTML = cellVerdict(r);
+  drawTotals();
+});
+$("#lBody").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-del]");
+  if (!b) return;
+  ledger.splice(Number(b.dataset.del), 1);
+  drawLedger();
+  say(`Removed. ${ledger.length} shops left.`);
+});
+const say = (t) => ($("#lMsg").textContent = t);
+$("#lAdd").addEventListener("click", () => {
+  ledger.push(mk(["", "", "standard", 0, 0, 1, 1, 0, 0]));
+  drawLedger();
+  $("#lBody").lastElementChild.querySelector("input").focus();
+});
+$("#lDemo").addEventListener("click", () => { ledger = DEMO.map(mk); drawLedger(); say("Back to the six demo shops."); });
+function toCsv() {
+  const q = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const yn = (b) => (b ? "yes" : "no");
+  return [COLS.join(","), ...ledger.map((r) => [r.shop, r.owner, r.tier, r.due, r.disputed, yn(r.verified), yn(r.optin), yn(r.changed), yn(r.claim)].map(q).join(","))].join("\n");
+}
+$("#lCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(toCsv()); say("Copied the table as CSV."); }
+  catch { $("#lCsv").value = toCsv(); $("#lCsv").closest("details").open = true; say("Copying was blocked; the CSV is in the box below to select and copy."); }
+});
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cell += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+}
+function readCsv(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) return { error: "The CSV is empty." };
+  const head = rows[0].map((h) => h.trim().toLowerCase());
+  const missing = COLS.filter((c) => !head.includes(c));
+  if (missing.length) return { error: `Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}.` };
+  const at = (r, c) => (r[head.indexOf(c)] ?? "").trim();
+  const bool = (v) => /^(yes|y|true|1|haan)$/i.test(v);
+  const out = [], bad = [];
+  rows.slice(1, 201).forEach((r, n) => {
+    const tier = at(r, "tier").toLowerCase();
+    const due = Number(at(r, "due").replace(/[₹,\s]/g, ""));
+    const disputed = Number(at(r, "disputed").replace(/[₹,\s]/g, "") || 0);
+    if (!TIERS.includes(tier) || !Number.isFinite(due) || due < 0 || !Number.isFinite(disputed) || disputed < 0) { bad.push(n + 2); return; }
+    out.push({ shop: at(r, "shop"), owner: at(r, "owner"), tier, due, disputed, verified: bool(at(r, "phone_verified")), optin: bool(at(r, "whatsapp_optin")), changed: bool(at(r, "owner_changed")), claim: bool(at(r, "claim_pending")) });
+  });
+  return { rows: out, bad, more: rows.length - 1 > 200 };
+}
+function loadCsv(text, append) {
+  const res = readCsv(text);
+  if (res.error) { say(res.error); return; }
+  ledger = append ? ledger.concat(res.rows) : res.rows;
+  drawLedger();
+  say(`Loaded ${res.rows.length} shop${res.rows.length === 1 ? "" : "s"}.` + (res.bad.length ? ` Skipped line${res.bad.length > 1 ? "s" : ""} ${res.bad.join(", ")} (check the tier and amounts).` : "") + (res.more ? " Only the first 200 rows were read." : ""));
+}
+$("#lLoad").addEventListener("click", () => loadCsv($("#lCsv").value, false));
+$("#lAppend").addEventListener("click", () => loadCsv($("#lCsv").value, true));
+$("#lFile").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  if (f.size > 512 * 1024) { say("That file is over 512 KB. Try a smaller export."); return; }
+  loadCsv(await f.text(), false);
+  e.target.value = "";
+});
+
+/* ---------- onboarding wizard (preview) ---------- */
+const WSTEPS = ["Connect WhatsApp", "Bring your ledger", "Set each shop's tier", "Go live"];
+const TIER_HELP = { loyal_slow: "always pays, just late: gentle nudge only", standard: "normal reminder", at_risk: "long overdue: offer a weekly plan", family: "never messaged; talk in person", hold: "open issue: nothing until it's cleared" };
+let wStep = 0;
+function wPanel() {
+  const n = ledger.length, total = ledger.reduce((a, r) => a + (r.due || 0), 0);
+  const ver = ledger.filter((r) => r.verified).length, opt = ledger.filter((r) => r.optin).length;
+  if (wStep === 0) return `<h3>1. Connect WhatsApp Business</h3>
+    <p>The distributor clicks one button and is sent to Meta's own sign-in page in a new window. There they choose their business and the WhatsApp number to send from. We never see their Facebook password.</p>
+    <p>What Meta asks for before the first message:</p>
+    <ul><li>A verified Meta business (name, address, documents)</li><li>A phone number not already used in the WhatsApp app</li><li>Approved message templates. Ours: <code>payment_reminder_gentle</code>, <code>payment_reminder_due</code>, <code>payment_plan_offer</code>, <code>payment_received_thanks</code>, <code>new_owner_intro</code>, plus pay-button versions</li></ul>
+    <p class="note">Why it's a preview: Meta's one-click sign-up is only for verified tech providers, which takes business verification and app review. Today the app is connected by hand with the settings in <a href="https://github.com/naitik-raj17/polite-collector/blob/main/docs/SETUP.md">docs/SETUP.md</a>.</p>`;
+  if (wStep === 1) return `<h3>2. Bring your ledger</h3>
+    <p>The table in "Try it with your own ledger" above is this step, and it works today: it now has <b>${n} shop${n === 1 ? "" : "s"}</b>, ${inr(total)} overdue.</p>
+    <ul><li><b>CSV:</b> works on this page now (upload or paste)</li><li><b>Tally export</b> and <b>Google Sheets:</b> planned, not built</li></ul>
+    <p>Every amount the agent ever sends comes from this ledger, never from the AI.</p>
+    <p class="note"><a href="#own-ledger">Edit the ledger</a></p>`;
+  if (wStep === 2) return `<h3>3. Set each shop's tier</h3>
+    <p>The tier decides the tone, and caps it. Changes here also update the table above.</p>
+    <div class="wtiers">${ledger.length ? ledger.map((r, i) => `<div><span><b>${esc(r.shop || "Unnamed shop")}</b><br><span class="small">${esc(TIER_HELP[r.tier])}</span></span><select data-wt="${i}" aria-label="Tier for ${esc(r.shop || "unnamed shop")}">${TIERS.map((t) => `<option${t === r.tier ? " selected" : ""}>${t}</option>`).join("")}</select></div>`).join("") : "<p>Add shops in the ledger first.</p>"}</div>`;
+  const okShops = ledger.filter((r) => verdict(r).ok).length;
+  return `<h3>4. Go live</h3>
+    <ul class="chk2">
+      <li><b class="${ver === n && n ? "y" : "n"}">${ver}/${n}</b> numbers verified by Bittu or Gurpreet</li>
+      <li><b class="${opt === n && n ? "y" : "n"}">${opt}/${n}</b> shops agreed to WhatsApp updates (opt-in recorded)</li>
+      <li><b class="y">${okShops}/${n}</b> shops can get a reminder today; the rest have a reason in the table</li>
+      <li><b class="y">Always</b> every message waits for Gurpreet's Approve tap</li>
+      <li><b class="n">Off</b> WhatsApp mode: off → sandbox (test numbers) → live</li>
+    </ul>
+    <button class="golive" disabled>Go live (preview: not connected)</button>`;
+}
+function drawWizard() {
+  if (!$("#wSteps")) return;
+  $("#wSteps").innerHTML = WSTEPS.map((t, i) => `<button role="tab" aria-selected="${i === wStep}" data-ws="${i}" class="${i === wStep ? "on" : i < wStep ? "done" : ""}"><em>${i + 1}</em>${t}</button>`).join("");
+  $("#wPanel").innerHTML = wPanel();
+  $("#wBack").disabled = wStep === 0;
+  $("#wNext").disabled = wStep === WSTEPS.length - 1;
+}
+$("#wSteps").addEventListener("click", (e) => { const b = e.target.closest("[data-ws]"); if (b) { wStep = Number(b.dataset.ws); drawWizard(); } });
+$("#wBack").addEventListener("click", () => { if (wStep > 0) { wStep--; drawWizard(); } });
+$("#wNext").addEventListener("click", () => { if (wStep < WSTEPS.length - 1) { wStep++; drawWizard(); } });
+$("#wPanel").addEventListener("change", (e) => {
+  const sel = e.target.closest("[data-wt]");
+  if (!sel) return;
+  const i = sel.dataset.wt;
+  ledger[Number(i)].tier = sel.value;
+  drawLedger();
+  $(`#wPanel [data-wt="${i}"]`)?.focus();
+});
+drawLedger();
 
 /* ---------- six questions ---------- */
 const qs = [
