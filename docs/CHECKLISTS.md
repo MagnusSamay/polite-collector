@@ -78,7 +78,7 @@ The business decides these; none of them can be tested in the sandbox.
 - [ ] Each retailer's phone is verified in person. The WhatsApp routing id is learned only from their own inbound message.
 - [ ] `DATABASE_URL` points to managed Postgres with backups and point-in-time recovery. `SEED_DEMO=0`. Migrations run on first start.
 - [ ] Hosted on a stable HTTPS URL (`eve deploy`). The webhook URL in Meta points there, and the old tunnel is removed.
-- [ ] `outbox-recovery` is scheduled (every 10 min). Its Telegram alerts reach Gurpreet. `unknown` rows are checked by hand before any retry.
+- [ ] `outbox-recovery` is scheduled (every 15 min). Its Telegram alerts reach Gurpreet. `unknown` rows are checked by hand before any retry.
 - [ ] Logs are reviewed: no tokens or full phone numbers (they are masked as `+91••••••0003`).
 - [ ] Rollout is staged: `live` mode with a handful of consenting retailers first. Watch delivery/failed statuses and Meta quality for a week before widening.
 - [ ] A rollback is ready: set `WHATSAPP_MODE=off`. After a restart or redeploy with that setting, sends become previews only. No code change is needed.
