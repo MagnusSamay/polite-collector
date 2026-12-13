@@ -113,6 +113,16 @@ async function main() {
       WHATSAPP_MODE: "off",
       POLITE_SCRIPTED_MODEL: "1",
       DATA_DIR: dataDir,
+      // eve dev also loads .env.local, but never overrides keys already in the
+      // environment. Pin every app setting here so a developer's real values
+      // (above all a production DATABASE_URL) can't leak into the test.
+      DATABASE_URL: "",
+      TELEGRAM_BOT_USERNAME: "",
+      PUBLIC_URL: "",
+      UPI_VPA: "",
+      PAY_LINK_SECRET: "",
+      WHATSAPP_ACCESS_TOKEN: "",
+      WHATSAPP_APPROVED_TEMPLATES: "",
       TELEGRAM_BOT_TOKEN: "123456:TEST",
       TELEGRAM_WEBHOOK_SECRET_TOKEN: SECRET,
       TELEGRAM_API_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,

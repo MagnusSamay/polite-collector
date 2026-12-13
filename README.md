@@ -35,7 +35,7 @@ The seed ledger has 6 fictional shops, ₹3,79,500 in total. The phone numbers a
 | Tool approvals (human-in-the-loop) | `agent/lib/owner-approval.ts` | Approve/Deny cards for sends, payments and tier changes. Each tap is bound to the exact amount, recipient and text. |
 | Telegram channel (native) | `agent/channels/telegram.ts` | Gurpreet's control room. Only allow-listed chat ids get a reply. |
 | Custom channel | `agent/channels/whatsapp.ts`, `pay.ts` | The Meta webhook (signature check, de-duplication, hand-off to Telegram) and the UPI pay page |
-| Schedules (3) | `agent/schedules/` | Monday focus list (Mon 09:00 IST), promise check (daily 18:30 IST), outbox recovery (every 10 min) |
+| Schedules (3) | `agent/schedules/` | Monday focus list (Mon 09:00 IST), promise check (daily 18:30 IST), outbox recovery (every 15 min) |
 | Evals (8) | `evals/` | Attacks on amounts, family tier, claims, stale approvals and strict notices |
 | **Not used, and why** | | **Subagents and skills:** one agent with clear tools was enough. **Memory:** the Postgres ledger is the only source of truth. **Sandbox:** the agent runs no code. **Connections (MCP)**, such as Razorpay or Sheets: out of scope for the demo. **Other channels:** Gurpreet already lives in Telegram, and retailers in WhatsApp. |
 

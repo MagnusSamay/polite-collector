@@ -5,11 +5,11 @@ import { env } from "../lib/env";
 import { recoverOutbox } from "../lib/outbox";
 import { gurpreetAuth } from "../lib/roles";
 
-// Every 10 minutes: retry WhatsApp sends that definitely did not go out,
+// Every 15 minutes (Vercel Hobby minimum): retry WhatsApp sends that definitely did not go out,
 // and park sends interrupted mid-flight as "unknown" (never auto-resent).
 // Gurpreet hears only about problems.
 export default defineSchedule({
-  cron: "*/10 * * * *",
+  cron: "*/15 * * * *",
   timezone: "Asia/Kolkata",
   async run({ to, waitUntil }) {
     if (env.whatsappMode() === "off") return;

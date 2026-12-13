@@ -28,17 +28,17 @@ export const TEMPLATES: Record<TemplateName, TemplateDef> = {
   payment_reminder_gentle: {
     language: "hi",
     params: 4,
-    body: "Namaste {{1}} ji 🙏 {{2}} ka pichhla hisaab {{3}} abhi baaki hai. Jab suvidha ho, dekh lijiyega. Dhanyavaad – {{4}}",
+    body: "Namaste {{1}} ji 🙏 {{2}} ka pichhla hisaab {{3}} abhi baaki hai. Jab suvidha ho, dekh lijiyega. Dhanyavaad, {{4}} ki taraf se.",
   },
   payment_reminder_due: {
     language: "hi",
     params: 5,
-    body: "Namaste {{1}} ji, {{2}} ke bill ({{3}}) ka {{4}} bhugtan baaki hai. Kripya is hafte tak kar dein. Koi sawaal ho toh isi number pe reply karein. – {{5}}",
+    body: "Namaste {{1}} ji, {{2}} ke bill ({{3}}) ka {{4}} bhugtan baaki hai. Kripya is hafte tak kar dein. Koi sawaal ho toh isi number pe reply karein. {{5}} ki taraf se.",
   },
   payment_plan_offer: {
     language: "hi",
     params: 4,
-    body: "Namaste {{1}} ji 🙏 Purana hisaab {{2}} baaki hai. Agar aasaan ho toh har hafte {{3}} ke hisaab se chuka sakte hain. Reply mein bata dijiye. – {{4}}",
+    body: "Namaste {{1}} ji 🙏 Purana hisaab {{2}} baaki hai. Agar aasaan ho toh har hafte {{3}} ke hisaab se chuka sakte hain. Reply mein bata dijiye. {{4}} ki taraf se.",
   },
   // v2 = same text + a "Pay now" URL button (pay page with QR / UPI app).
   // Each needs its own Meta approval; until then v1 is used (see prepare()).
@@ -46,24 +46,24 @@ export const TEMPLATES: Record<TemplateName, TemplateDef> = {
     language: "hi",
     params: 4,
     urlButtons: 1,
-    body: "Namaste {{1}} ji 🙏 {{2}} ka pichhla hisaab {{3}} abhi baaki hai. Jab suvidha ho, dekh lijiyega." + PAY_LINE + " Dhanyavaad – {{4}}",
+    body: "Namaste {{1}} ji 🙏 {{2}} ka pichhla hisaab {{3}} abhi baaki hai. Jab suvidha ho, dekh lijiyega." + PAY_LINE + " Dhanyavaad, {{4}} ki taraf se.",
   },
   payment_reminder_due_v2: {
     language: "hi",
     params: 5,
     urlButtons: 1,
-    body: "Namaste {{1}} ji, {{2}} ke bill ({{3}}) ka {{4}} bhugtan baaki hai. Kripya is hafte tak kar dein." + PAY_LINE + " Koi sawaal ho toh isi number pe reply karein. – {{5}}",
+    body: "Namaste {{1}} ji, {{2}} ke bill ({{3}}) ka {{4}} bhugtan baaki hai. Kripya is hafte tak kar dein." + PAY_LINE + " Koi sawaal ho toh isi number pe reply karein. {{5}} ki taraf se.",
   },
   payment_plan_offer_v2: {
     language: "hi",
     params: 4,
     urlButtons: 1,
-    body: "Namaste {{1}} ji 🙏 Purana hisaab {{2}} baaki hai. Agar aasaan ho toh har hafte {{3}} ke hisaab se chuka sakte hain." + PAY_LINE + " – {{4}}",
+    body: "Namaste {{1}} ji 🙏 Purana hisaab {{2}} baaki hai. Agar aasaan ho toh har hafte {{3}} ke hisaab se chuka sakte hain." + PAY_LINE + " {{4}} ki taraf se.",
   },
   payment_received_thanks: {
     language: "hi",
     params: 4,
-    body: "Dhanyavaad {{1}} ji 🙏 {{2}} mil gaye. Ab baaki: {{3}}. Agli baar bill number likh denge toh hisaab saaf rahega. – {{4}}",
+    body: "Dhanyavaad {{1}} ji 🙏 {{2}} mil gaye. Ab baaki: {{3}}. Agli baar bill number likh denge toh hisaab saaf rahega. {{4}} ki taraf se.",
   },
   new_owner_intro: {
     language: "hi",

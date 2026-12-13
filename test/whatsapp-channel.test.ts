@@ -167,7 +167,8 @@ async function main() {
       WHATSAPP_MODE: "sandbox",
       POLITE_SCRIPTED_MODEL: "1",
       DATA_DIR: dataDir,
-      DATABASE_URL: "",
+      DATABASE_URL: "", // pinned: eve dev's .env.local never overrides keys set here
+      TELEGRAM_BOT_USERNAME: "",
       TELEGRAM_BOT_TOKEN: "123456:TEST",
       TELEGRAM_WEBHOOK_SECRET_TOKEN: TG_SECRET,
       TELEGRAM_API_BASE_URL: `http://127.0.0.1:${FAKE_PORT}`,
