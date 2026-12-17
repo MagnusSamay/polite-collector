@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -257,8 +257,8 @@ textarea{font:14px/1.5 ui-monospace,Menlo,monospace;width:100%;background:var(--
 <body>
 
 <div class="strip band"><div class="wrap">
-  <span><b>Team BizEase</b> · Naitik Raj, Shivanshu Singh · NIT Patna, CSE</span>
-  <span>EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026 · <a href="https://github.com/naitik-raj17/polite-collector">Source on GitHub</a> · <a href="https://t.me/polite_collector_bot?start=judge">Try it on Telegram</a></span>
+  <span><b>Team BizEase</b> · Shiva & Naitik Raj · NIT Patna, CSE</span>
+  <span>EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026 · <a href="https://github.com/MagnusSamay/polite-collector">Source on GitHub</a> · <a href="https://t.me/polite_collector_bot?start=judge">Try it on Telegram</a></span>
 </div></div>
 
 <nav class="scroll band" style="padding-block:4px" aria-label="Sections">
@@ -306,11 +306,11 @@ textarea{font:14px/1.5 ui-monospace,Menlo,monospace;width:100%;background:var(--
   <h2>Everything in one place</h2>
   <div class="links">
     <a href="https://polite-collector.vercel.app/eve/v1/health"><b>Live agent on Vercel</b><span>polite-collector.vercel.app · health check returns ok when it's up. The agent runs here; Gurpreet uses it through Telegram.</span></a>
-    <a href="https://github.com/naitik-raj17/polite-collector"><b>Source code</b><span>github.com/naitik-raj17/polite-collector</span></a>
-    <a href="https://github.com/naitik-raj17/polite-collector/raw/main/submission/PoliteCollector_Report.pdf"><b>Report (PDF)</b><span>The full write-up, 8 pages</span></a>
-    <a href="https://github.com/naitik-raj17/polite-collector/raw/main/submission/PoliteCollector_Pitch.pdf"><b>Pitch deck (PDF)</b><span>The slides, 11 pages</span></a>
-    <a href="https://github.com/naitik-raj17/polite-collector/raw/main/submission/polite-collector.zip"><b>Project zip</b><span>Without node_modules, .eve, .output or .env.local</span></a>
-    <a href="https://github.com/naitik-raj17/polite-collector#readme"><b>README</b><span>How to run, env var names, example chats</span></a>
+    <a href="https://github.com/MagnusSamay/polite-collector"><b>Source code</b><span>github.com/MagnusSamay/polite-collector</span></a>
+    <a href="https://github.com/MagnusSamay/polite-collector/raw/main/submission/PoliteCollector_Report.pdf"><b>Report (PDF)</b><span>The full write-up, 8 pages</span></a>
+    <a href="https://github.com/MagnusSamay/polite-collector/raw/main/submission/PoliteCollector_Pitch.pdf"><b>Pitch deck (PDF)</b><span>The slides, 11 pages</span></a>
+    <a href="https://github.com/MagnusSamay/polite-collector/raw/main/submission/polite-collector.zip"><b>Project zip</b><span>Without node_modules, .eve, .output or .env.local</span></a>
+    <a href="https://github.com/MagnusSamay/polite-collector#readme"><b>README</b><span>How to run, env var names, example chats</span></a>
   </div>
 </div></section>
 
@@ -433,7 +433,7 @@ Sethi Super Mart,Sethi,loyal_slow,62400,0,yes,yes,no,no</textarea>
     <h2>Run it in two minutes, no keys needed</h2>
     <p>Needs Node 24+. Without <code>DATABASE_URL</code> it runs an embedded Postgres (PGlite). <code>POLITE_SCRIPTED_MODEL=1</code> swaps the LLM for a deterministic script, so the app, tests and evals run with no model key.</p>
     <div class="codehead"><b>Commands</b><button id="copy">Copy</button></div>
-<pre><code id="cmds">git clone https://github.com/naitik-raj17/polite-collector && cd polite-collector
+<pre><code id="cmds">git clone https://github.com/MagnusSamay/polite-collector && cd polite-collector
 npm i
 cp .env.example .env.local   # add AI_GATEWAY_API_KEY for the real model
 npm run dev:offline          # no keys, scripted model
@@ -453,7 +453,7 @@ npm test                     # typecheck, unit, Telegram, WhatsApp, evals</code>
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <b>The Polite Collector</b> · Team BizEase · <a href="https://github.com/naitik-raj17/polite-collector">github.com/naitik-raj17/polite-collector</a>
+  <b>The Polite Collector</b> · Team BizEase · <a href="https://github.com/MagnusSamay/polite-collector">github.com/MagnusSamay/polite-collector</a>
   <p class="small" style="margin-top:6px;opacity:.85">All shops, people and phone numbers are fictional.</p>
 </div></footer>
 
@@ -761,7 +761,7 @@ function wPanel() {
     <p>The distributor clicks one button and is sent to Meta's own sign-in page in a new window. There they choose their business and the WhatsApp number to send from. We never see their Facebook password.</p>
     <p>What Meta asks for before the first message:</p>
     <ul><li>A verified Meta business (name, address, documents)</li><li>A phone number not already used in the WhatsApp app</li><li>Approved message templates. Ours: <code>payment_reminder_gentle</code>, <code>payment_reminder_due</code>, <code>payment_plan_offer</code>, <code>payment_received_thanks</code>, <code>new_owner_intro</code>, plus pay-button versions</li></ul>
-    <p class="note">Why it's a preview: Meta's one-click sign-up is only for verified tech providers, which takes business verification and app review. Today the app is connected by hand with the settings in <a href="https://github.com/naitik-raj17/polite-collector/blob/main/docs/SETUP.md">docs/SETUP.md</a>.</p>`;
+    <p class="note">Why it's a preview: Meta's one-click sign-up is only for verified tech providers, which takes business verification and app review. Today the app is connected by hand with the settings in <a href="https://github.com/MagnusSamay/polite-collector/blob/main/docs/SETUP.md">docs/SETUP.md</a>.</p>`;
   if (wStep === 1) return `<h3>2. Bring your ledger</h3>
     <p>The table in "Try it with your own ledger" above is this step, and it works today: it now has <b>${n} shop${n === 1 ? "" : "s"}</b>, ${inr(total)} overdue.</p>
     <ul><li><b>CSV:</b> works on this page now (upload or paste)</li><li><b>Tally export</b> and <b>Google Sheets:</b> planned, not built</li></ul>

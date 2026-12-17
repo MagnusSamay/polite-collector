@@ -1,4 +1,4 @@
----
+﻿---
 marp: true
 paginate: true
 size: 16:9
@@ -38,7 +38,7 @@ style: |
 
 **Team BizEase** · NIT Patna, CSE
 
-Naitik Raj · Shivanshu Singh
+Shiva & Naitik Raj
 
 EVE Agents Hackathon · IndiaMART · Dec 2026
 
@@ -146,8 +146,8 @@ Your own copy of the ledger · WhatsApp off · <code>/reset</code><br><br>
 
 # Thank you
 
-**Team BizEase** · Naitik Raj · Shivanshu Singh
+**Team BizEase** · Shiva & Naitik Raj
 
 Try it: **t.me/polite_collector_bot**
 
-naitik-raj17.github.io/polite-collector · github.com/naitik-raj17/polite-collector
+MagnusSamay.github.io/polite-collector · github.com/MagnusSamay/polite-collector

@@ -42,7 +42,7 @@ export default telegramChannel({
         [`${chatId}:%`],
       );
       if (n > cap) {
-        if (n === cap + 1) await postWithRetry((m) => ctx.telegram.post(m), `That's ${cap} messages today, the demo limit. Come back tomorrow, or see the code: github.com/naitik-raj17/polite-collector`);
+        if (n === cap + 1) await postWithRetry((m) => ctx.telegram.post(m), `That's ${cap} messages today, the demo limit. Come back tomorrow, or see the code: github.com/MagnusSamay/polite-collector`);
         return null;
       }
       const cmd = (message.text ?? "").trim().split(/[\s@]/)[0]?.toLowerCase();

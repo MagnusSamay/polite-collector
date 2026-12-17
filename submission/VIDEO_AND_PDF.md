@@ -1,10 +1,10 @@
-# Demo video and PDFs: what to make, and prompts to make them
+﻿# Demo video and PDFs: what to make, and prompts to make them
 
 Written 13 Dec 2026, after judge mode, the guided tour and the project page went live. Facts below are checked against the repo. Where an older file disagrees, this file is newer.
 
 **What changed since the PDFs and `demo-script.md` were made**
 - Judges can try the agent live: https://t.me/polite_collector_bot?start=judge (own demo ledger per chat, 7-step numbered tour, WhatsApp always off, `/reset`, 40 messages a day).
-- Project page: https://naitik-raj17.github.io/polite-collector/ (chat replay, naive bot vs ours, guard tester, your own ledger, onboarding preview, links).
+- Project page: https://MagnusSamay.github.io/polite-collector/ (chat replay, naive bot vs ours, guard tester, your own ledger, onboarding preview, links).
 - Agent deployed on Vercel with a Neon Postgres ledger: https://polite-collector.vercel.app
 - Tests: **40 unit tests** (was 27) + Telegram, judge-mode and WhatsApp end-to-end + **8/8 evals** (24/24 over 3 runs). The PDFs and `README.md` line 133 still say 27.
 
@@ -42,7 +42,7 @@ Written 13 Dec 2026, after judge mode, the guided tour and the project page went
 
 Keep it 8–9 pages. Changes needed:
 
-1. **Top link table:** fill `VIDEO_LINK_HERE`; replace `DRIVE_LINK_HERE` with the Drive link to the zip, or with https://github.com/naitik-raj17/polite-collector/raw/main/submission/polite-collector.zip. Add rows: **Project page** (github.io) and **Try it live** (t.me link).
+1. **Top link table:** fill `VIDEO_LINK_HERE`; replace `DRIVE_LINK_HERE` with the Drive link to the zip, or with https://github.com/MagnusSamay/polite-collector/raw/main/submission/polite-collector.zip. Add rows: **Project page** (github.io) and **Try it live** (t.me link).
 2. **§1 What it does:** add "Judge mode (try it live)": own ledger per Telegram chat in its own Postgres schema, guided 7-step tour, WhatsApp always off, `/reset`, daily cap.
 3. **§3 eve features:** Telegram channel row: "also serves judges, each on their own ledger". Mention the Neon Postgres ledger on Vercel.
 4. **§4 Safety design:** add "A judge can never reach the real ledger: every query in a judge's call runs with `search_path` set to their schema only; an Approve tap only counts on its own ledger."
@@ -71,11 +71,11 @@ Also fix the same "27" in `README.md` (line 133).
 In the polite-collector repo, update the submission documents. Change only what's listed; keep every other word and number.
 
 Facts (verified, use exactly):
-- Project page: https://naitik-raj17.github.io/polite-collector/
+- Project page: https://MagnusSamay.github.io/polite-collector/
 - Try it live: https://t.me/polite_collector_bot?start=judge
 - Agent on Vercel: https://polite-collector.vercel.app (Neon Postgres ledger)
 - Demo video: <PASTE VIDEO URL>
-- Zip: https://github.com/naitik-raj17/polite-collector/raw/main/submission/polite-collector.zip
+- Zip: https://github.com/MagnusSamay/polite-collector/raw/main/submission/polite-collector.zip
 - Tests: 40 unit tests; end-to-end Telegram, judge-mode and WhatsApp tests; 8/8 evals (24/24 over 3 repeats)
 - Judge mode: JUDGE_MODE=1; each judge chat gets its own demo ledger in a Postgres schema judge_<chatId>; every query in a judge's call runs with search_path set to that schema only; WhatsApp is always off for judges; an Approve tap only counts on its own ledger; /start shows a 7-step numbered tour (tap a button or send the number, each reply ends with the next step); /reset reseeds; JUDGE_DAILY_CAP (default 40) messages a day.
 
@@ -97,7 +97,7 @@ I'm uploading a raw screen recording (about 3 minutes) of a hackathon demo, plus
 - Add a 2-second title card: "THE POLITE COLLECTOR" with "Team BizEase · EVE Agents Hackathon", dark green #0E4D3A background, mustard #F2B705 text.
 - Zoom in gently (110–125%) when the Approve button, the refusal message and the "Naive bot 5 → Our agent 0" counter appear.
 - Background music at about −25 dB under the voice, fading out at the end.
-- End card for 4 seconds: "Try it live: t.me/polite_collector_bot" and "naitik-raj17.github.io/polite-collector".
+- End card for 4 seconds: "Try it live: t.me/polite_collector_bot" and "MagnusSamay.github.io/polite-collector".
 - Don't add any claims, numbers or text beyond the script.
 Export 1080p, 30 fps, MP4.
 ```

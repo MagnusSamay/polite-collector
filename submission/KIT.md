@@ -1,7 +1,7 @@
-# Submission kit: The Polite Collector (Team BizEase)
+﻿# Submission kit: The Polite Collector (Team BizEase)
 
-Project page: https://naitik-raj17.github.io/polite-collector/
-Repo: https://github.com/naitik-raj17/polite-collector
+Project page: https://MagnusSamay.github.io/polite-collector/
+Repo: https://github.com/MagnusSamay/polite-collector
 
 ---
 
@@ -50,7 +50,7 @@ Record with OBS (installed): Settings → Video 1920×1080, 30 fps; Output → R
 
 **Before recording**
 - `rm -rf .data/demo && npm run demo`, open `http://localhost:2000/eve/v1/demo` (fresh ledger, fictional numbers, WhatsApp off).
-- Open the project page in a second tab: https://naitik-raj17.github.io/polite-collector/
+- Open the project page in a second tab: https://MagnusSamay.github.io/polite-collector/
 - Hide bookmarks, mute notifications, zoom the browser to 125%. Never show `.env.local`, tokens or a real phone number.
 
 | Time | Screen | Action | Voiceover |
@@ -79,8 +79,8 @@ Upload to YouTube as **Unlisted** (or Google Drive, "Anyone with the link"). Ope
 
 **YouTube description:**
 > An eve agent for a small FMCG distributor with ₹18 lakh overdue. It drafts polite, tier-aware WhatsApp reminders in Gurpreet's voice, takes amounts only from the ledger, never messages family or disputed accounts, and sends nothing until Gurpreet taps Approve in Telegram. 8/8 safety evals pass (24/24 over 3 runs).
-> Project page: https://naitik-raj17.github.io/polite-collector/
-> Code: https://github.com/naitik-raj17/polite-collector
+> Project page: https://MagnusSamay.github.io/polite-collector/
+> Code: https://github.com/MagnusSamay/polite-collector
 > All shops, people and phone numbers are fictional.
 > 0:00 Problem · 0:12 Monday focus · 0:35 Draft and approve · 1:00 Family refusal · 1:18 Claim vs payment · 1:42 Dispute and new owner · 2:00 Naive bot vs ours · 2:20 Evals · 2:35 Architecture
 
@@ -113,7 +113,7 @@ Mix it at about −25 dB under the voice. Or use a track from the YouTube Audio 
 
 **Project name:** The Polite Collector
 
-**Team:** BizEase · Naitik Raj, Shivanshu Singh · NIT Patna, CSE
+**Team:** BizEase · Shiva & Naitik Raj · NIT Patna, CSE
 
 **Problem:** 05 · The Polite Collector
 
@@ -138,7 +138,7 @@ Mix it at about −25 dB under the voice. Or use a track from the YouTube Audio 
 - **Malhotra:** no messages at all; the agent suggests a line Gurpreet can say in person.
 
 **Links:**
-- Project page: https://naitik-raj17.github.io/polite-collector/
-- Code: https://github.com/naitik-raj17/polite-collector
+- Project page: https://MagnusSamay.github.io/polite-collector/
+- Code: https://github.com/MagnusSamay/polite-collector
 - Demo video: paste after upload
 - Zip: paste the Drive link after the rebuild

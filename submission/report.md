@@ -1,4 +1,4 @@
----
+﻿---
 pdf_options:
   format: A4
   margin: 16mm 15mm
@@ -8,15 +8,15 @@ stylesheet: report.css
 
 # The Polite Collector
 
-**Team BizEase** · Naitik Raj, Shivanshu Singh · NIT Patna, CSE<br>
+**Team BizEase** · Shiva & Naitik Raj · NIT Patna, CSE<br>
 EVE Agents Hackathon (IndiaMART), 12–13 Dec 2026
 
 | | Link |
 |---|---|
-| Source code (GitHub, public) | https://github.com/naitik-raj17/polite-collector |
-| Project page | https://naitik-raj17.github.io/polite-collector/ |
+| Source code (GitHub, public) | https://github.com/MagnusSamay/polite-collector |
+| Project page | https://MagnusSamay.github.io/polite-collector/ |
 | Try it live (Telegram) | https://t.me/polite_collector_bot?start=judge |
-| Source zip | https://github.com/naitik-raj17/polite-collector/raw/main/submission/polite-collector.zip |
+| Source zip | https://github.com/MagnusSamay/polite-collector/raw/main/submission/polite-collector.zip |
 | Demo video | VIDEO_LINK_HERE |
 
 **An eve agent that gets Gurpreet's ₹18 lakh back without losing customers: the AI writes the words, code owns the money, Gurpreet owns the relationships.**
@@ -87,7 +87,7 @@ npm run eval                   # 8 safety and approval evals, offline
 npm test                       # typecheck + unit + Telegram + WhatsApp + evals
 ```
 
-Without `DATABASE_URL`, the app runs an embedded Postgres (PGlite) in `.data/`. `POLITE_SCRIPTED_MODEL=1` swaps the LLM for a deterministic keyword script, so the app, tests and evals run with no model key. Telegram and WhatsApp setup: [docs/SETUP.md](https://github.com/naitik-raj17/polite-collector/blob/main/docs/SETUP.md). Go-live checklist: [docs/CHECKLISTS.md](https://github.com/naitik-raj17/polite-collector/blob/main/docs/CHECKLISTS.md).
+Without `DATABASE_URL`, the app runs an embedded Postgres (PGlite) in `.data/`. `POLITE_SCRIPTED_MODEL=1` swaps the LLM for a deterministic keyword script, so the app, tests and evals run with no model key. Telegram and WhatsApp setup: [docs/SETUP.md](https://github.com/MagnusSamay/polite-collector/blob/main/docs/SETUP.md). Go-live checklist: [docs/CHECKLISTS.md](https://github.com/MagnusSamay/polite-collector/blob/main/docs/CHECKLISTS.md).
 
 ## 6. Environment variables (names only)
 
